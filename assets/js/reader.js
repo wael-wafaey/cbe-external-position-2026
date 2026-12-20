@@ -9,6 +9,41 @@
     var MOBILE = 900;
     var NARR = { 4: ['p04'], 8: ['p08'], 9: ['p09'], 10: ['p10'], 13: ['p13'], 14: ['p14'] };
 
+    /* ---------------- motion: the page's own picture, moving ----------------
+       Each entry is a rectangle of the printed page, cut from that page image
+       itself at full resolution and laid back over the same rectangle, so at
+       rest the cutout and the page are the same pixels. r = [x, y, w, h] in
+       pixels of the 1241x1800 page image. */
+    var PW = 1241, PH = 1800;
+    var MOTION = {
+        8:  [{ k: 'photo', patch: 'motion/p-p08.png', src: 'motion/m-p08-a.png', r: [0, 181, 1241, 692],
+               travel: { x: 26, y: -18, rot: -3.4, sc: 1.09 }, dur: 1600, delay: 140 }],
+        9:  [{ k: 'photo', patch: 'motion/p-p09.png', src: 'motion/m-p09-a.png', r: [0, 181, 1122, 692],
+               travel: { x: 22, y: -15, rot: -2.8, sc: 1.08 }, dur: 1600, delay: 140 }],
+        10: [{ k: 'photo', patch: 'motion/p-p10.png', src: 'motion/m-p10-a.png', r: [282, 1150, 959, 469],
+               travel: { x: -18, y: 13, rot: 2.4, sc: 1.07 }, dur: 1600, delay: 140 }],
+        13: [{ k: 'paint', r: [113, 919, 489, 374], dur: 1500, delay: 120 }],
+        19: [{ k: 'paint', r: [158, 1214, 865, 405], dur: 1500, delay: 120 }],
+        16: [
+             { k: 'photo', nopatch: 1, src: 'motion/c-p16-1.png', r: [203, 735, 158, 264], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 0 },
+             { k: 'photo', nopatch: 1, src: 'motion/c-p16-2.png', r: [426, 735, 156, 264], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 90 },
+             { k: 'photo', nopatch: 1, src: 'motion/c-p16-3.png', r: [651, 735, 159, 264], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 180 },
+             { k: 'photo', nopatch: 1, src: 'motion/c-p16-4.png', r: [875, 735, 159, 264], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 270 },
+             { k: 'photo', nopatch: 1, src: 'motion/c-p16-5.png', r: [171, 1355, 148, 256], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 360 },
+             { k: 'photo', nopatch: 1, src: 'motion/c-p16-6.png', r: [363, 1355, 143, 255], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 450 },
+             { k: 'photo', nopatch: 1, src: 'motion/c-p16-7.png', r: [552, 1355, 145, 255], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 540 },
+             { k: 'photo', nopatch: 1, src: 'motion/c-p16-8.png', r: [744, 1355, 142, 255], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 630 },
+             { k: 'photo', nopatch: 1, src: 'motion/c-p16-9.png', r: [932, 1355, 144, 255], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 720 }
+        ]
+    };
+    var MT_REPEAT = 20000;
+    var MT_BLEED = 2;
+    var MT_Q = new URLSearchParams(location.search);
+    var MT_FREEZE = MT_Q.has('mt') ? Math.max(0, Math.min(1, parseFloat(MT_Q.get('mt')) || 0)) : null;
+    var mtAnims = [], mtTimer = null, mtSig = '', mtSlow = {};
+    var mtTempo = 1, mtRepeatMul = 1;
+    var mtReduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
     var book = document.getElementById('book');
     var stage = document.getElementById('stage');
     var pl = document.getElementById('pl');
@@ -78,6 +113,8 @@
         var pageEl = document.createElement('div');
         pageEl.className = 'page page--img';
         pageEl.appendChild(sheetEl);
+        var ml = buildMotionLayer(n);
+        if (ml) sheetEl.appendChild(ml);
         d.appendChild(pageEl);
         return d;
     }
@@ -197,6 +234,454 @@
 
     /* ---------------- render ---------------- */
 
+    /* ---------------- motion layer ---------------- */
+
+    function mtPct(v, total) { return (v / total * 100) + '%'; }
+
+    function buildMotionLayer(n) {
+        var els = MOTION[n];
+        if (!els || mtReduced) return null;
+        var layer = document.createElement('div');
+        layer.className = 'mt-layer';
+        els.forEach(function (e, i) {
+            if (e.k === 'gauge') {
+                /* the gauge draws a new gold mark on top of the printed arc; nothing
+                   is ever taken away, so the page is never emptier than it prints */
+                var tr = document.createElement('div');
+                tr.className = 'mt-el mt-trace';
+                tr.dataset.mi = String(i);
+                tr.style.left = mtPct(e.r[0], PW);
+                tr.style.top = mtPct(e.r[1], PH);
+                tr.style.width = mtPct(e.r[2], PW);
+                tr.style.height = mtPct(e.r[3], PH);
+                tr.style.opacity = '0';
+                var ti = document.createElement('img');
+                ti.src = e.trace;
+                ti.alt = '';
+                ti.draggable = false;
+                tr.appendChild(ti);
+                layer.appendChild(tr);
+                return;
+            }
+            if (e.k === 'paint') {
+                /* the chart block is covered with the page's own paper; the cover then
+                   retreats left to right and the page's own chart comes out from under it.
+                   Nothing is copied, so nothing can disagree with the page. */
+                var pp = document.createElement('div');
+                pp.className = 'mt-el mt-paper';
+                pp.dataset.mi = String(i);
+                pp.style.left = mtPct(e.r[0] - 3, PW);
+                pp.style.top = mtPct(e.r[1] - 3, PH);
+                pp.style.width = mtPct(e.r[2] + 6, PW);
+                pp.style.height = mtPct(e.r[3] + 6, PH);
+                pp.style.visibility = 'hidden';
+                layer.appendChild(pp);
+                return;
+            }
+            var patch = null;
+            if (!e.nopatch) {
+                patch = document.createElement('div');
+                patch.className = 'mt-patch';
+                if (e.patch) {
+                    var pimg = document.createElement('img');
+                    pimg.src = e.patch;
+                    pimg.alt = '';
+                    pimg.draggable = false;
+                    patch.appendChild(pimg);
+                } else {
+                    patch.style.background = e.paper || '#fff';
+                }
+            }
+            var el = document.createElement('div');
+            el.className = 'mt-el mt-' + e.k;
+            el.dataset.mi = String(i);
+            if (patch) {
+                patch.style.left = mtPct(e.r[0] - 2, PW);
+                patch.style.top = mtPct(e.r[1] - 2, PH);
+                patch.style.width = mtPct(e.r[2] + 4, PW);
+                patch.style.height = mtPct(e.r[3] + 4, PH);
+            }
+            /* the cutout carries a two-pixel bleed so its own edge never lands on
+               the picture's edge: the antialiased border falls on plain paper */
+            var bx = Math.min(MT_BLEED, e.r[0]);
+            var by = Math.min(MT_BLEED, e.r[1]);
+            var bw = Math.min(MT_BLEED, PW - (e.r[0] + e.r[2]));
+            var bh = Math.min(MT_BLEED, PH - (e.r[1] + e.r[3]));
+            el.style.left = mtPct(e.r[0] - bx, PW);
+            el.style.top = mtPct(e.r[1] - by, PH);
+            el.style.width = mtPct(e.r[2] + bx + bw, PW);
+            el.style.height = mtPct(e.r[3] + by + bh, PH);
+            var img = document.createElement('img');
+            img.src = e.src;
+            img.alt = '';
+            img.draggable = false;
+            el.appendChild(img);
+            if (e.k === 'chart' || e.k === 'gauge') {
+                var sh = document.createElement('div');
+                sh.className = 'mt-sheen';
+                el.appendChild(sh);
+            }
+            if (e.k === 'chart' || e.k === 'gauge') {
+                /* the leading edge of the reveal: the same cutout, brighter, moving
+                   with the mask. the drawn copy is pixel-identical to the page, so
+                   the reveal itself is invisible; this edge is what you see move */
+                var tip = document.createElement('div');
+                tip.className = 'mt-tip';
+                tip.style.left = el.style.left;
+                tip.style.top = el.style.top;
+                tip.style.width = el.style.width;
+                tip.style.height = el.style.height;
+                var timg = document.createElement('img');
+                timg.src = e.src;
+                timg.alt = '';
+                timg.draggable = false;
+                tip.appendChild(timg);
+                el.__tip = tip;
+            }
+            if (patch) layer.appendChild(patch);
+            layer.appendChild(el);
+            if (el.__tip) layer.appendChild(el.__tip);
+        });
+        return layer;
+    }
+
+
+    /* a ring sweeping open from twelve o'clock: an annular sector expressed in
+       percentages of the cutout's own box, so it holds at every page size */
+    function mtSweep(p) {
+        var STEPS = 22, R = 48.5, r = 33.5;
+        var from = -90, to = -90 + 360 * p;
+        var pts = [];
+        for (var i = 0; i <= STEPS; i++) {
+            var a = (from + (to - from) * i / STEPS) * Math.PI / 180;
+            pts.push((50 + R * Math.cos(a)).toFixed(2) + '% ' + (50 + R * Math.sin(a)).toFixed(2) + '%');
+        }
+        for (var j = STEPS; j >= 0; j--) {
+            var b = (from + (to - from) * j / STEPS) * Math.PI / 180;
+            pts.push((50 + r * Math.cos(b)).toFixed(2) + '% ' + (50 + r * Math.sin(b)).toFixed(2) + '%');
+        }
+        return 'polygon(' + pts.join(', ') + ')';
+    }
+
+    /* a band of the same ring between two fractions of the sweep, so the reveal's
+       leading edge can travel while the mask it belongs to does the same */
+    function mtBand(a0, a1) {
+        var STEPS = 22, R = 48.5, r = 33.5;
+        var f0 = -90 + 360 * a0, f1 = -90 + 360 * a1;
+        var pts = [];
+        for (var i = 0; i <= STEPS; i++) {
+            var a = (f0 + (f1 - f0) * i / STEPS) * Math.PI / 180;
+            pts.push((50 + R * Math.cos(a)).toFixed(2) + '% ' + (50 + R * Math.sin(a)).toFixed(2) + '%');
+        }
+        for (var j = STEPS; j >= 0; j--) {
+            var b = (f0 + (f1 - f0) * j / STEPS) * Math.PI / 180;
+            pts.push((50 + r * Math.cos(b)).toFixed(2) + '% ' + (50 + r * Math.sin(b)).toFixed(2) + '%');
+        }
+        return 'polygon(' + pts.join(', ') + ')';
+    }
+
+    /* pages whose artwork runs to the trim: a cutout has no paper margin to hide a
+       seam, so the page itself breathes - the whole sheet scales a little and comes
+       back, clipped by the page, so at rest it is exactly the printed page */
+    /* peak scale per page, decided from the page's own border: where the 2% band at the
+       trim is solid artwork the breath can be 3.2%, where that band is paper with print
+       near it (pages 3, 11, 15) the breath is 1.5% so nothing printed is cropped */
+    var MT_FULL = { 1: 1.032, 3: 1.015, 5: 1.032, 11: 1.015, 12: 1.032, 15: 1.015, 17: 1.032, 14: 1.015 };
+
+    function mtFullBleed(slot, phone, n) {
+        var sheet = slot.querySelector('.p-sheet');
+        if (!sheet) return null;
+        var full = MT_FULL[n] || 1.032;
+        var peak = phone ? 1 + (full - 1) * 0.45 : full;
+        var dur = phone ? 9000 : 12000;
+        sheet.style.transformOrigin = '50% 50%';
+        var a = sheet.animate([
+            { transform: 'scale(1)' },
+            { transform: 'scale(' + peak + ')', offset: 0.55 },
+            { transform: 'scale(1)' }
+        ], { duration: dur, easing: 'cubic-bezier(.3,.05,.3,1)' });
+        a.onfinish = function () {
+            sheet.style.transform = 'none';
+            try { a.cancel(); } catch (err) {}
+        };
+        return a;
+    }
+
+    function stopMotion() {
+        mtAnims.forEach(function (a) { try { a.cancel(); } catch (err) {} });
+        mtAnims = [];
+        if (mtTimer) { clearInterval(mtTimer); mtTimer = null; }
+        mtSig = '';
+    }
+
+    /* the paper patch that hides the printed artwork comes up under a short fade:
+       sweeping from zero would otherwise erase the printed ring in one frame */
+    function mtPatchFade(el, ms) {
+        var patch = el.previousElementSibling;
+        if (!patch || patch.className.indexOf('mt-patch') < 0) return null;
+        var a = patch.animate([{ opacity: 0 }, { opacity: 1 }],
+            { duration: ms, easing: 'linear', fill: 'both' });
+        a.onfinish = function () {
+            patch.style.opacity = '';
+            try { a.cancel(); } catch (err) {}
+        };
+        return a;
+    }
+
+    function mtEnter(el, e, phone) {
+        var f = phone ? 0.6 : 1;
+        var a;
+        if (el.parentNode) el.parentNode.classList.add('mt-on');
+        el.__extra = [];
+        if (e.k === 'paint') {
+            el.style.visibility = 'visible';
+            var pa = el.animate([
+                { clipPath: 'inset(0% 0% 0% 0%)' },
+                { clipPath: 'inset(0% 0% 0% 100%)' }
+            ], { duration: Math.round(e.dur * mtTempo), delay: e.delay, easing: 'cubic-bezier(.35,.1,.3,1)', fill: 'both' });
+            pa.onfinish = function () {
+                el.style.clipPath = 'none';
+                el.style.visibility = 'hidden';
+                if (el.parentNode) el.parentNode.classList.remove('mt-on');
+                try { pa.cancel(); } catch (err) {}
+            };
+            return pa;
+        }
+        if (e.k === 'photo') {
+            var from = 'translate(' + (e.travel.x * f) + '%, ' + (e.travel.y * f) + '%) rotate(' +
+                       (e.travel.rot * f) + 'deg) scale(' + (1 + (e.travel.sc - 1) * f) + ')';
+            var shadowFrom = e.nopatch ? 'drop-shadow(0 0 0 rgba(0,0,0,0))' : 'drop-shadow(0 18px 34px rgba(30,22,8,.34))';
+            a = el.animate([
+                { transform: from, opacity: e.nopatch ? 1 : 0, filter: shadowFrom },
+                { transform: 'translate(0%, 0%) rotate(0deg) scale(1)', opacity: 1, filter: 'drop-shadow(0 0 0 rgba(0,0,0,0))' }
+            ], { duration: Math.round(e.dur * mtTempo), delay: e.delay, easing: 'cubic-bezier(.34,.12,.22,1)', fill: 'both' });
+        } else if (e.k === 'gauge') {
+            /* a gold mark grows along the printed arc from twelve o'clock, holds,
+               then dissolves into the printed gold: at the end nothing is left on top */
+            a = el.animate([
+                { clipPath: mtSweep(0.001), opacity: 1, offset: 0 },
+                { clipPath: mtSweep(0.5), opacity: 1, offset: 0.63 },
+                { clipPath: mtSweep(0.5), opacity: 0, offset: 1 }
+            ], { duration: Math.round(e.dur * mtTempo), delay: e.delay, easing: 'linear', fill: 'both' });
+        } else {
+            var kf2 = [{ clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)' }];
+            var op2 = { duration: Math.round(e.dur * mtTempo), delay: e.delay, easing: 'cubic-bezier(.4,.1,.35,1)', fill: 'both' };
+            a = el.animate(kf2, op2);
+            var pt2 = el.previousElementSibling;
+            if (pt2 && pt2.className.indexOf('mt-patch') >= 0) el.__extra.push(pt2.animate(kf2, op2));
+            var tp2 = el.__tip;
+            if (tp2) el.__extra.push(tp2.animate([
+                { clipPath: 'inset(0% 80% 0% 0%)' },
+                { clipPath: 'inset(0% 0% 0% 80%)' }
+            ], op2));
+        }
+        a.onfinish = function () {
+            el.style.transform = 'none';
+            el.style.opacity = e.k === 'gauge' ? '0' : '1';
+            el.style.filter = 'none';
+            el.style.clipPath = 'none';
+            (el.__extra || []).forEach(function (x) { try { x.cancel(); } catch (err) {} });
+            if (el.__tip) el.__tip.style.clipPath = 'inset(0% 100% 0% 0%)';
+            try { a.cancel(); } catch (err) {}
+            if (el.parentNode) el.parentNode.classList.remove('mt-on');
+        };
+        return a;
+    }
+
+    function mtRepeat(el, e, phone) {
+        var f = phone ? 0.6 : 1;
+        /* the page-16 cells move by a 3% scale, so 16% of that is invisible on a
+           150 px cell; they repeat at 55% of their entrance instead */
+        var amp = e.nopatch ? 0.55 : 0.11, ampS = e.nopatch ? 0.55 : 0.16;
+        if (e.k === 'paint') {
+            /* the quiet repeat: cover it again, then let it out again, slower */
+            if (el.parentNode) el.parentNode.classList.add('mt-on');
+            el.style.visibility = 'visible';
+            var a2 = el.animate([
+                { clipPath: 'inset(0% 0% 0% 0%)' },
+                { clipPath: 'inset(0% 0% 0% 100%)' }
+            ], { duration: 5200, easing: 'cubic-bezier(.4,.1,.35,1)', fill: 'both' });
+            a2.onfinish = function () {
+                el.style.clipPath = 'none';
+                el.style.visibility = 'hidden';
+                if (el.parentNode) el.parentNode.classList.remove('mt-on');
+                try { a2.cancel(); } catch (err) {}
+            };
+            return a2;
+        }
+        if (e.k === 'photo') {
+            mtFade(el.parentNode, 3800);
+            var a = el.animate([
+                { transform: 'translate(0%, 0%) rotate(0deg) scale(1)' },
+                { transform: 'translate(' + (e.travel.x * amp * f) + '%, ' + (e.travel.y * amp * f) + '%) rotate(' +
+                             (e.travel.rot * 0.12 * f) + 'deg) scale(' + (1 + (e.travel.sc - 1) * ampS) + ')' },
+                { transform: 'translate(0%, 0%) rotate(0deg) scale(1)' }
+            ], { duration: 3800, easing: 'ease-in-out' });
+            return a;
+        }
+        var sh = el.querySelector('.mt-sheen');
+        if (!sh) return null;
+        mtFade(el.parentNode, 2400);
+        var anim = sh.animate([
+            { transform: 'translateX(-130%)', opacity: 0 },
+            { opacity: 1, offset: 0.45 },
+            { transform: 'translateX(130%)', opacity: 0 }
+        ], { duration: 2400, easing: 'ease-in-out' });
+        return anim;
+    }
+
+    /* the quiet repeat: the layer comes up and goes away under a soft fade, so the
+       hand-back to the page's own pixels is never a snap */
+    function mtFade(layer, dur) {
+        if (!layer) return null;
+        layer.classList.add('mt-on');
+        var a = layer.animate([
+            { opacity: 0 }, { opacity: 1, offset: 0.12 },
+            { opacity: 1, offset: 0.88 }, { opacity: 0 }
+        ], { duration: dur, easing: 'linear' });
+        a.onfinish = function () {
+            layer.classList.remove('mt-on');
+            layer.style.opacity = '';
+            try { a.cancel(); } catch (err) {}
+        };
+        return a;
+    }
+
+    function mtGuard(anims, nums, slots) {
+        /* a device that cannot hold the frame budget gets less of the layer, never
+           none of it: the entrance runs shorter and the quiet repeat comes round less
+           often. Judged on the median frame interval after the first frames, so the
+           slow frames of a page still loading do not count as a slow device.
+           Capture passes ?mtguard=0 and skips this entirely. */
+        if (MT_Q.get('mtguard') === '0') return;
+        var t0 = performance.now(), last = 0, samples = [];
+        function tick(t) {
+            if (last) samples.push(t - last);
+            last = t;
+            if (t - t0 < 1400) { requestAnimationFrame(tick); return; }
+            var s = samples.slice(Math.floor(samples.length * 0.3)).sort(function (a, b) { return a - b; });
+            var med = s.length ? s[Math.floor(s.length / 2)] : 0;
+            if (med > 30 && mtTempo === 1) {
+                mtTempo = 0.55;
+                mtRepeatMul = 1.8;
+                anims.forEach(function (a) { try { a.updatePlaybackRate(1 / mtTempo); } catch (err) {} });
+                mtStartTimer(slots, nums);
+            }
+        }
+        requestAnimationFrame(tick);
+    }
+
+    function mtStartTimer(slots, nums) {
+        if (mtTimer) { clearInterval(mtTimer); mtTimer = null; }
+        mtTimer = setInterval(function () {
+            if (document.hidden) return;
+            nums.forEach(function (n, i) {
+                var els = MOTION[n];
+                if (!els) return;
+                var layer = slots[i].querySelector('.mt-layer');
+                if (!layer) return;
+                var list = layer.querySelectorAll('.mt-el');
+                els.forEach(function (e, j) {
+                    if (M && j >= (e.k === 'gauge' ? 4 : 1)) return;
+                    if (list[j]) mtRepeat(list[j], e, M);
+                });
+            });
+        }, Math.round(MT_REPEAT * mtRepeatMul));
+    }
+
+    function mtFreeze(slots, nums) {
+        nums.forEach(function (n, i) {
+            var els = MOTION[n];
+            if (!els || MT_FREEZE <= 0) return;
+            var layer = slots[i].querySelector('.mt-layer');
+            if (!layer) return;
+            var list = layer.querySelectorAll('.mt-el');
+            els.forEach(function (e, j) {
+                var el = list[j];
+                if (!el) return;
+                if (MT_Q.has('mtone') && j > 0) return;
+                var a = mtEnter(el, e, M);
+                a.onfinish = null;
+                a.pause();
+                a.currentTime = e.delay + MT_FREEZE * e.dur;
+                (el.__extra || []).forEach(function (x) {
+                    x.pause();
+                    x.currentTime = e.delay + MT_FREEZE * e.dur;
+                });
+            });
+        });
+    }
+
+    function startMotion() {
+        if (mtReduced) return;
+        var slots = M ? [pr] : [pl, pr];
+        var nums = slots.map(function (sl) {
+            var pg = sl.querySelector('.pg');
+            return pg ? (parseInt(pg.dataset.n, 10) || 0) : 0;
+        });
+        var sig = nums.join(',');
+        if (MT_FREEZE !== null) { stopMotion(); mtSig = sig; mtFreeze(slots, nums); return; }
+        /* debug: force the slow-device path, to check that it shortens the entrance
+           and stretches the repeat instead of switching either of them off */
+        if (MT_Q.get('mtguard') === 'slow') { mtTempo = 0.55; mtRepeatMul = 1.8; }
+        if (sig === mtSig) return;
+        stopMotion();
+        mtSig = sig;
+        if (MT_FREEZE !== null) { mtFreeze(slots, nums); return; }
+        if (MT_Q.has('mtr')) {
+            /* debug: hold the quiet repeat at a chosen fraction, for the frames */
+            var frac = Math.max(0, Math.min(1, parseFloat(MT_Q.get('mtr')) || 0));
+            nums.forEach(function (n, i) {
+                var els = MOTION[n];
+                if (!els) return;
+                var layer = slots[i].querySelector('.mt-layer');
+                if (!layer) return;
+                var list = layer.querySelectorAll('.mt-el');
+                els.forEach(function (e, j) {
+                    if (M && j >= (e.k === 'gauge' ? 4 : 1)) return;
+                    if (list[j]) mtRepeat(list[j], e, M);
+                });
+                layer.getAnimations({ subtree: true }).forEach(function (a) {
+                    var d = 0;
+                    try { d = a.effect.getTiming().duration; } catch (err) {}
+                    a.pause();
+                    a.currentTime = frac * d;
+                });
+            });
+            return;
+        }
+        var running = [];
+        nums.forEach(function (n, i) {
+            var els = MOTION[n];
+            if (!els || mtSlow[n]) return;
+            var layer = slots[i].querySelector('.mt-layer');
+            if (!layer) return;
+            var list = layer.querySelectorAll('.mt-el');
+            els.forEach(function (e, j) {
+                if (M && j >= (e.k === 'gauge' ? 4 : 1)) return;   /* phone: fewer elements moving */
+                if (MT_Q.has('mtone') && j > 0) return;
+                if (list[j]) running.push(mtEnter(list[j], e, M));
+            });
+        });
+        if (MT_Q.has('mtf')) {
+            var ff = Math.max(0, Math.min(1, parseFloat(MT_Q.get('mtf')) || 0));
+            nums.forEach(function (n, i) {
+                if (!MT_FULL[n]) return;
+                var fa = mtFullBleed(slots[i], M, n);
+                if (fa) { fa.pause(); fa.currentTime = ff * fa.effect.getTiming().duration; }
+            });
+            return;
+        }
+        nums.forEach(function (n, i) {
+            if (!MT_FULL[n] || mtSlow[n]) return;
+            var fa = mtFullBleed(slots[i], M, n);
+            if (fa) running.push(fa);
+        });
+        mtAnims = running;
+        if (running.length) mtGuard(running, nums, slots);
+        mtStartTimer(slots, nums);
+    }
+
     function setSlot(slot, n) {
         slot.replaceChildren(makePage(n));
         slot.classList.toggle('is-empty', !(n >= 1 && n <= TOTAL));
@@ -244,6 +729,7 @@
         book.classList.toggle('is-end', !M && !valid(Rv(s)));
         ui();
         markNarr();
+        startMotion();
         placeZones();
         sizeCorners();
         preload();
@@ -378,6 +864,7 @@
         v = Math.max(1, Math.min(TOTAL, v));
         if (busy || v === mv) return Promise.resolve();
         busy = true;
+        stopMotion();
         zReset();
         resetNarr(false);
         playPaper(v < mv);
@@ -398,6 +885,7 @@
         if (M) return mgo(ns === 0 ? 1 : 2 * ns);
         if (busy || ns < 0 || ns > LAST || ns === s) return Promise.resolve();
         busy = true;
+        stopMotion();
         zReset();
         var fwd = ns > s;
         /* a turn speaks the page it lands on: narration starts with the paper, not only if the old page was talking */
@@ -819,6 +1307,30 @@
         document.body.appendChild(d);
     });
     if (qs.get('sp') === '0') { var sp0 = document.getElementById('splash'); if (sp0) sp0.remove(); }
+
+    if (MT_Q.get('dbg') === '1') {
+        setTimeout(function () {
+            var imgs = [].slice.call(document.querySelectorAll('.page-img'));
+            var d = imgs.map(function (i) { return (i.getAttribute('src') || '') + ':' + i.complete + ':' + i.naturalWidth; }).join(' | ');
+            var st = stage.getBoundingClientRect();
+            var i0 = imgs[0], pg0 = i0 && i0.closest('.p-sheet');
+            var r = i0 ? i0.getBoundingClientRect() : null, rs = pg0 ? pg0.getBoundingClientRect() : null;
+            var cs = pg0 ? getComputedStyle(pg0) : null;
+            document.title = 'DBG M=' + M + ' n=' + imgs.length + ' ' + d + ' stage=' + Math.round(st.width) + 'x' + Math.round(st.height) +
+                ' book=' + Math.round(book.getBoundingClientRect().width) +
+                ' imgRect=' + (r ? [r.x, r.y, r.width, r.height].map(Math.round).join(',') : 'none') +
+                ' sheetRect=' + (rs ? [rs.x, rs.y, rs.width, rs.height].map(Math.round).join(',') : 'none') +
+                ' sheetCSS=' + (cs ? cs.opacity + '/' + cs.visibility + '/' + cs.display + '/zoom' + cs.zoom : 'n/a') +
+                ' imgCSS=' + (i0 ? getComputedStyle(i0).visibility + '/' + getComputedStyle(i0).opacity + '/' + getComputedStyle(i0).display : 'n/a') +
+                ' FREEZE=' + String(MT_FREEZE) +
+                ' mtEls=' + document.querySelectorAll('.mt-el').length +
+                ' anims=' + [].slice.call(document.querySelectorAll('.mt-el')).map(function (el) {
+                    var a = el.getAnimations()[0];
+                    return a ? (a.playState + '@' + Math.round(a.currentTime || 0)) : 'none';
+                }).join(';') +
+                ' tf=' + [].slice.call(document.querySelectorAll('.mt-el')).map(function (el) { return getComputedStyle(el).transform.slice(0, 40) + '/' + getComputedStyle(el).opacity; }).join(';');
+        }, 1800);
+    }
 
     loadPages().then(function (html) {
         pagesHtml = html;

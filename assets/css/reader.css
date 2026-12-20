@@ -1004,3 +1004,32 @@ html, body { max-width: 100%; overflow-x: hidden; }
     .vol-label { font-size: 7.2px; letter-spacing: .12em; }
     .vol-val { font-size: 9px; min-width: 18px; }
 }
+
+/* ---------------- motion: a cutout of the page's own picture ---------------- */
+.mt-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; visibility: hidden; }
+.mt-layer.mt-on { visibility: visible; }
+.mt-patch { position: absolute; background: #fff; pointer-events: none; }
+.mt-paper { position: absolute; background: #fff; pointer-events: none; visibility: hidden; }
+.mt-patch > img { display: block; width: 100%; height: 100%; }
+.mt-el {
+    position: absolute; pointer-events: none;
+    transform-origin: 50% 50%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+.mt-el > img { display: block; width: 100%; height: 100%; }
+.mt-trace {
+    position: absolute; pointer-events: none; will-change: clip-path, opacity;
+    filter: drop-shadow(0 0 3px rgba(214,172,64,.55));
+}
+.mt-trace > img { display: block; width: 100%; height: 100%; }
+.mt-tip {
+    position: absolute; pointer-events: none;
+    filter: brightness(2.1) saturate(.7); opacity: .95;
+    clip-path: inset(0% 100% 0% 0%);
+}
+.mt-tip > img { display: block; width: 100%; height: 100%; }
+.mt-sheen {
+    position: absolute; inset: -25% -45%; opacity: 0; pointer-events: none;
+    background: linear-gradient(100deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.38) 50%, rgba(255,255,255,0) 60%);
+}
