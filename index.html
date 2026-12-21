@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#081A2E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="assets/css/reader.css">
+<link rel="stylesheet" href="assets/css/reader.css?v=6">
 </head>
 <body>
 
@@ -31,11 +31,9 @@
 <header class="frame">
   <div class="frame-top">
 
-    <div class="frame-id">
-      <a class="frame-id-row" id="bHome" href="#" aria-label="Central Bank of Egypt — cover page">
-        <img class="frame-mark" src="assets/img/logo.png" alt="Central Bank of Egypt">
-      </a>
-    </div>
+    <a class="frame-id-row" id="bHome" href="#" aria-label="Central Bank of Egypt — cover page">
+      <img class="frame-mark" src="assets/img/logo.png" alt="Central Bank of Egypt">
+    </a>
 
     <div class="vols">
       <div class="vol">
@@ -50,30 +48,13 @@
       </div>
     </div>
 
-    <a class="frame-contact" href="https://www.cbe.org.eg/en/contact-us" target="_blank" rel="noreferrer">
-      <b>Contact us</b>
-      54 El Gomhoureya St, Cairo<br>+20 2 16777
-    </a>
-
-    <button class="menu-btn" id="bMenu" type="button" aria-label="Menu" aria-haspopup="true">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    <button class="toc-btn" id="bToc" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="tocPanel">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2v2H4zM8 6h12v2H8zM4 11h2v2H4zM8 11h12v2H8zM4 16h2v2H4zM8 16h12v2H8z" fill="currentColor"/></svg>
+      <span>Contents</span>
     </button>
 
-  </div>
+    <span class="bar-edition">External Position &middot; July&ndash;March 2025/2026</span>
 
-  <div class="frame-titlewrap" id="titleWrap">
-    <button class="frame-title" id="bTitle" type="button" aria-expanded="false" aria-controls="titleDl">
-      <b>Central Bank of Egypt</b>
-      <span>External Position &middot; July&ndash;March 2025/2026</span>
-    </button>
-    <div class="frame-title-dl" id="titleDl">
-      <div class="row">
-        <a class="frame-download" href="External-Position-of-the-Egyptian-Economy-July-March-2025-2026.pdf" download>
-          <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l4-4m-4 4l-4-4M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg>
-          <span>Download the report</span>
-        </a>
-      </div>
-    </div>
   </div>
 </header>
 
@@ -116,6 +97,25 @@
   <button class="nav nav-l" id="navL" type="button" aria-label="Previous page">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
   </button>
+  <aside class="side side-l">
+    <img class="side-mark" src="assets/img/logo.png" alt="">
+    <b class="side-name">Central Bank of Egypt</b>
+    <span class="side-sub">External Position</span>
+    <span class="side-sub">July&ndash;March 2025/2026</span>
+  </aside>
+
+  <aside class="side side-r">
+    <a class="frame-contact" href="https://www.cbe.org.eg/en/contact-us" target="_blank" rel="noreferrer">
+      <b>Contact us</b>
+      <span>54 El Gomhoureya St, Cairo</span>
+      <span>+20 2 16777</span>
+    </a>
+    <a class="frame-download" href="External-Position-of-the-Egyptian-Economy-July-March-2025-2026.pdf" download>
+      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l4-4m-4 4l-4-4M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg>
+      <span>Download the report</span>
+    </a>
+  </aside>
+
   <div class="book" id="book" aria-live="polite">
     <div class="slot" id="pl"></div>
     <div class="slot" id="pr"></div>
@@ -128,29 +128,36 @@
   </button>
 </main>
 
+
+<div class="phone-links">
+  <a class="frame-download" href="External-Position-of-the-Egyptian-Economy-July-March-2025-2026.pdf" download>
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l4-4m-4 4l-4-4M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg>
+    <span>Download the report</span>
+  </a>
+  <a class="frame-contact" href="https://www.cbe.org.eg/en/contact-us" target="_blank" rel="noreferrer">Contact us &middot; 54 El Gomhoureya St, Cairo<br>+20 2 16777</a>
+</div>
+
 <footer class="frame-bottom">
   <div class="progress" id="progress"></div>
   <button class="nav-btn" id="prev" type="button" aria-label="Previous page">&#8592;</button>
   <span class="counter" id="counter">1 / 20</span>
   <button class="nav-btn" id="next" type="button" aria-label="Next page">&#8594;</button>
+  <form class="pgjump" id="pgJump" autocomplete="off">
+    <label for="pgNum">Go to page</label>
+    <input id="pgNum" type="number" min="1" max="20" inputmode="numeric" aria-label="Page number">
+    <button type="submit">Go</button>
+  </form>
 </footer>
 
-<div id="sheet" class="sheet" role="menu" aria-label="Menu">
-  <div class="sheet-vol">
-    <button class="vol-mic" type="button" data-vol="narr" aria-label="Mute narration" aria-pressed="false"><svg class="mic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 12 3.6z" fill="currentColor"/><path d="M7 11.1a5 5 0 0 0 10 0M12 16.1v3.9M9.2 20h5.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="mic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 12 3.6z" fill="currentColor"/><path d="M7 11.1a5 5 0 0 0 10 0M12 16.1v3.9M9.2 20h5.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4.2 3.2l15.6 17.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-    <span>Narration</span>
-    <input id="vol-narr-m" class="vol-range" type="range" min="0" max="100" value="100" aria-label="Narration level">
+<div id="tocPanel" class="toc-panel" role="dialog" aria-modal="false" aria-label="Contents" hidden>
+  <div class="toc-head">
+    <b>Contents</b>
+    <button class="toc-close" id="bTocClose" type="button" aria-label="Close contents">&times;</button>
   </div>
-  <div class="sheet-vol">
-    <button class="vol-mic" type="button" data-vol="music" aria-label="Mute music" aria-pressed="false"><svg class="mic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 12 3.6z" fill="currentColor"/><path d="M7 11.1a5 5 0 0 0 10 0M12 16.1v3.9M9.2 20h5.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="mic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 12 3.6z" fill="currentColor"/><path d="M7 11.1a5 5 0 0 0 10 0M12 16.1v3.9M9.2 20h5.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4.2 3.2l15.6 17.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
-    <span>Music</span>
-    <input id="vol-music-m" class="vol-range" type="range" min="0" max="100" value="30" aria-label="Music level">
-  </div>
-  <button class="sheet-btn" id="mCover" type="button">Cover</button>
-  <a class="sheet-btn" href="External-Position-of-the-Egyptian-Economy-July-March-2025-2026.pdf" download>Download the report</a>
-  <a class="sheet-btn" href="https://www.cbe.org.eg/en/contact-us" target="_blank" rel="noreferrer">Contact us &middot; +20 2 16777</a>
+  <ol class="toc-list" id="tocList"></ol>
 </div>
 
+<script src="assets/data/toc.js"></script>
 <audio id="voice" preload="auto"></audio>
 <audio id="music" src="assets/sound/music-bed.mp3" loop preload="auto"></audio>
 <audio id="paper" src="assets/sound/turn-forward.mp3" preload="auto"></audio>

@@ -14,33 +14,73 @@
        itself at full resolution and laid back over the same rectangle, so at
        rest the cutout and the page are the same pixels. r = [x, y, w, h] in
        pixels of the 1241x1800 page image. */
-    var PW = 1241, PH = 1800;
+    var PW = 1274, PH = 1801;
     var MOTION = {
-        /* a photograph is one surface seen through a fixed window: the window is the
-           picture's own rectangle, edge to edge, and what moves inside it is a slow
-           push and a small drift, so it reads as a camera and never as a cutout */
-        8:  [{ k: 'photo', mode: 'push', big: 'motion/b-p08.jpg', src: 'motion/m-p08-a.png', r: [0, 181, 1241, 692],
-               push: 1.075, drift: [-1.2, -0.9], dur: 6200, delay: 120, shimmer: 1 }],
-        9:  [{ k: 'photo', mode: 'push', big: 'motion/b-p09.jpg', src: 'motion/m-p09-a.png', r: [0, 181, 1122, 692],
-               push: 1.075, drift: [-1.1, -0.8], dur: 6200, delay: 120, shimmer: 1 }],
-        10: [{ k: 'photo', mode: 'push', big: 'motion/b-p10.jpg', src: 'motion/m-p10-a.png', r: [282, 1150, 959, 469],
-               push: 1.07, drift: [0.9, -0.8], dur: 6200, delay: 120, shimmer: 1 }],
+        /* a photograph keeps every pixel the page prints: the window is the picture's
+           own rectangle and the copy is cut from the page itself, so at rest it is the
+           page, and the move inside it is light crossing the surface, not a zoom.
+           A zoom would have to take something off the picture, and nothing may go. */
+        8:  [{ k: 'photo', mode: 'push', src: 'motion/m-p08-a.png', r: [0, 181, 1274, 692],
+               push: 1, drift: [0, 0], dur: 6200, delay: 120, shimmer: 1 }],
+        9:  [{ k: 'photo', mode: 'push', src: 'motion/m-p09-a.png', r: [0, 181, 1152, 692],
+               push: 1, drift: [0, 0], dur: 6200, delay: 120, shimmer: 1 }],
+        10: [{ k: 'photo', mode: 'push', src: 'motion/m-p10-a.png', r: [289, 1151, 985, 469],
+               push: 1, drift: [0, 0], dur: 6200, delay: 120, shimmer: 1 }],
         /* a chart arrives whole and oversized, then comes down into its place; the
            copy is the page's own chart at three times the page's resolution, and at
            scale 1 it is the page's own pixels, so the hand-back is invisible */
-        13: [{ k: 'zoom', big: 'motion/b-p13.jpg', src: 'motion/m-p13-a.png', r: [113, 919, 489, 374],
-               from: 2.05, dur: 2600, delay: 100, shimmer: 1 }],
-        19: [{ k: 'paint', r: [158, 1214, 865, 405], dur: 1500, delay: 120 }],
+        13: [
+            { k: 'zoom', big: 'motion/b-p13.jpg', src: 'motion/m-p13-a.png', r: [116, 920, 502, 374],
+              from: 2.05, dur: 2600, delay: 100, shimmer: 1 },
+            /* then the bars, left to right, positive up from zero and negative down from it;
+               each cover carries the page's own paper, gridlines and the printed line, so the
+               line never moves while the bars grow behind it */
+            { k: 'bar', dir: 'down', src: 'motion/bars-p13-01.png', r: [189, 1111, 12, 20], dur: 380, delay: 2850 },
+            { k: 'bar', dir: 'up', src: 'motion/bars-p13-02.png', r: [218, 1066, 11, 45], dur: 380, delay: 3150 },
+            { k: 'bar', dir: 'down', src: 'motion/bars-p13-03.png', r: [229, 1111, 15, 48], dur: 380, delay: 3450 },
+            { k: 'bar', dir: 'up', src: 'motion/bars-p13-04.png', r: [259, 1031, 10, 80], dur: 380, delay: 3750 },
+            { k: 'bar', dir: 'down', src: 'motion/bars-p13-05.png', r: [268, 1111, 13, 52], dur: 380, delay: 4050 },
+            { k: 'bar', dir: 'up', src: 'motion/bars-p13-06.png', r: [299, 1042, 11, 69], dur: 380, delay: 4350 },
+            { k: 'bar', dir: 'down', src: 'motion/bars-p13-07.png', r: [310, 1111, 12, 26], dur: 380, delay: 4650 },
+            { k: 'bar', dir: 'up', src: 'motion/bars-p13-08.png', r: [339, 1085, 11, 26], dur: 380, delay: 4950 },
+            { k: 'bar', dir: 'down', src: 'motion/bars-p13-09.png', r: [350, 1111, 12, 42], dur: 380, delay: 5250 },
+            { k: 'bar', dir: 'up', src: 'motion/bars-p13-10.png', r: [379, 1076, 11, 35], dur: 380, delay: 5550 },
+            { k: 'bar', dir: 'up', src: 'motion/bars-p13-11.png', r: [460, 1094, 11, 17], dur: 380, delay: 5850 },
+            { k: 'bar', dir: 'down', src: 'motion/bars-p13-12.png', r: [471, 1111, 12, 16], dur: 380, delay: 6150 },
+            { k: 'bar', dir: 'down', src: 'motion/bars-p13-13.png', r: [513, 1111, 10, 23], dur: 380, delay: 6450 },
+            { k: 'bar', dir: 'up', src: 'motion/bars-p13-14.png', r: [541, 1064, 11, 47], dur: 380, delay: 6750 },
+            { k: 'bar', dir: 'down', src: 'motion/bars-p13-15.png', r: [551, 1111, 12, 44], dur: 380, delay: 7050 },
+            { k: 'bar', dir: 'up', src: 'motion/bars-p13-16.png', r: [581, 1088, 11, 23], dur: 380, delay: 7350 },
+            { k: 'bar', dir: 'down', src: 'motion/bars-p13-17.png', r: [592, 1111, 12, 36], dur: 380, delay: 7650 }
+        ],
+        /* Figure 4: each bar rises from the baseline to its own value, left to right.
+           the cover is a slice of the page's own empty plot beside the bar, so an
+           unrisen bar leaves the chart's own gridlines, never a white patch */
+        19: [
+            { k: 'bar', src: 'motion/bars-p19-1.png', r: [387, 1429, 90, 154], dur: 620, delay: 260 },
+            { k: 'bar', src: 'motion/bars-p19-2.png', r: [556, 1415, 90, 168], dur: 620, delay: 900 },
+            { k: 'bar', src: 'motion/bars-p19-3.png', r: [725, 1407, 90, 176], dur: 620, delay: 1540 },
+            { k: 'bar', src: 'motion/bars-p19-4.png', r: [894, 1378, 91, 205], dur: 620, delay: 2180 }
+        ],
         16: [
-             { k: 'photo', nopatch: 1, src: 'motion/c-p16-1.png', r: [203, 735, 158, 264], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 0 },
-             { k: 'photo', nopatch: 1, src: 'motion/c-p16-2.png', r: [426, 735, 156, 264], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 90 },
-             { k: 'photo', nopatch: 1, src: 'motion/c-p16-3.png', r: [651, 735, 159, 264], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 180 },
-             { k: 'photo', nopatch: 1, src: 'motion/c-p16-4.png', r: [875, 735, 159, 264], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 270 },
-             { k: 'photo', nopatch: 1, src: 'motion/c-p16-5.png', r: [171, 1355, 148, 256], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 360 },
-             { k: 'photo', nopatch: 1, src: 'motion/c-p16-6.png', r: [363, 1355, 143, 255], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 450 },
-             { k: 'photo', nopatch: 1, src: 'motion/c-p16-7.png', r: [552, 1355, 145, 255], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 540 },
-             { k: 'photo', nopatch: 1, src: 'motion/c-p16-8.png', r: [744, 1355, 142, 255], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 630 },
-             { k: 'photo', nopatch: 1, src: 'motion/c-p16-9.png', r: [932, 1355, 144, 255], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 720 }
+            { k: 'spin', dir: 1, src: 'motion/spin-p16-01-disc.png', r: [212, 601, 152, 152], dur: 760, delay: 200 },
+            { k: 'spin', dir: -1, src: 'motion/spin-p16-01-ring.png', r: [212, 853, 152, 152], dur: 760, delay: 200 },
+            { k: 'spin', dir: 1, src: 'motion/spin-p16-02-disc.png', r: [440, 601, 152, 152], dur: 760, delay: 460 },
+            { k: 'spin', dir: -1, src: 'motion/spin-p16-02-ring.png', r: [440, 853, 152, 152], dur: 760, delay: 460 },
+            { k: 'spin', dir: 1, src: 'motion/spin-p16-03-disc.png', r: [672, 601, 152, 152], dur: 760, delay: 720 },
+            { k: 'spin', dir: -1, src: 'motion/spin-p16-03-ring.png', r: [672, 853, 152, 152], dur: 760, delay: 720 },
+            { k: 'spin', dir: 1, src: 'motion/spin-p16-04-disc.png', r: [902, 601, 152, 152], dur: 760, delay: 980 },
+            { k: 'spin', dir: -1, src: 'motion/spin-p16-04-ring.png', r: [902, 853, 152, 152], dur: 760, delay: 980 },
+            { k: 'spin', dir: 1, src: 'motion/spin-p16-05-disc.png', r: [179, 1243, 144, 144], dur: 760, delay: 1440 },
+            { k: 'spin', dir: -1, src: 'motion/spin-p16-05-ring.png', r: [179, 1462, 144, 144], dur: 760, delay: 1440 },
+            { k: 'spin', dir: 1, src: 'motion/spin-p16-06-disc.png', r: [374, 1243, 144, 144], dur: 760, delay: 1700 },
+            { k: 'spin', dir: -1, src: 'motion/spin-p16-06-ring.png', r: [374, 1460, 144, 144], dur: 760, delay: 1700 },
+            { k: 'spin', dir: 1, src: 'motion/spin-p16-07-disc.png', r: [568, 1243, 144, 144], dur: 760, delay: 1960 },
+            { k: 'spin', dir: -1, src: 'motion/spin-p16-07-ring.png', r: [568, 1460, 144, 144], dur: 760, delay: 1960 },
+            { k: 'spin', dir: 1, src: 'motion/spin-p16-08-disc.png', r: [764, 1243, 144, 144], dur: 760, delay: 2220 },
+            { k: 'spin', dir: -1, src: 'motion/spin-p16-08-ring.png', r: [764, 1461, 144, 144], dur: 760, delay: 2220 },
+            { k: 'spin', dir: 1, src: 'motion/spin-p16-09-disc.png', r: [958, 1243, 144, 144], dur: 760, delay: 2480 },
+            { k: 'spin', dir: -1, src: 'motion/spin-p16-09-ring.png', r: [958, 1462, 144, 144], dur: 760, delay: 2480 }
         ]
     };
     var MT_REPEAT = 20000;
@@ -72,8 +112,6 @@
     var volMVal = document.getElementById('vol-music-val');
     var volNm = document.getElementById('vol-narr-m');
     var volMm = document.getElementById('vol-music-m');
-    var sheet = document.getElementById('sheet');
-    var bMenu = document.getElementById('bMenu');
 
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var TURN = reduced ? 0.12 : 0.95;
@@ -158,7 +196,7 @@
        every page. A page that carries more than the printed page holds keeps
        its type and scrolls inside the leaf. */
     var DESIGN_W = 595, DESIGN_H = 842;   // the printed page, in points
-    var PAGE_AR = 1800 / 1241;          /* the rendered page's own proportions: nothing is stretched */
+    var PAGE_AR = 1801 / 1274;          /* the rendered page's own proportions: nothing is stretched */
     function designW() { return M ? 500 : 595; }
     function designH() { return Math.round(designW() * PAGE_AR); }
 
@@ -207,8 +245,11 @@
 
     function sideMargin(W) {
         /* the strip you press on to turn the page, on each side of the book */
-        return M ? Math.max(30, Math.min(48, Math.round(W * 0.085)))
-                 : Math.max(96, Math.min(190, Math.round(W * 0.11)));
+        /* the strip you press on to turn the page, and on a wide screen the room the
+           two side panels and the round arrows need beside the book */
+        if (M) return Math.max(30, Math.min(48, Math.round(W * 0.085)));
+        if (W < 1180) return Math.max(96, Math.min(190, Math.round(W * 0.11)));
+        return Math.max(280, Math.min(330, Math.round(W * 0.23)));
     }
 
     function sizeBook() {
@@ -216,7 +257,7 @@
         var padH = M ? 14 : 26;
         var availW = stage.clientWidth - side * 2;
         var availH = stage.clientHeight - padH;
-        var ratio = 1241 / 1800;                      // the page image's own shape
+        var ratio = 1274 / 1801;                      // the page image's own shape
         var w, h;
         if (M) {
             w = Math.min(availW, 640);
@@ -269,6 +310,46 @@
                 ti.draggable = false;
                 tr.appendChild(ti);
                 layer.appendChild(tr);
+                return;
+            }
+            if (e.k === 'spin') {
+                /* a disc or a ring turning about its own centre; the ring's centre is
+                   masked out so the number inside it never moves, and both land back
+                   on a whole turn, so at rest nothing has changed */
+                var sp = document.createElement('div');
+                sp.className = 'mt-el mt-spin' + (e.src.indexOf('-ring') >= 0 ? ' mt-spin-ring' : '');
+                sp.dataset.mi = String(i);
+                sp.style.left = mtPct(e.r[0], PW);
+                sp.style.top = mtPct(e.r[1], PH);
+                sp.style.width = mtPct(e.r[2], PW);
+                sp.style.height = mtPct(e.r[3], PH);
+                sp.style.visibility = 'hidden';
+                var sim = document.createElement('img');
+                sim.src = e.src;
+                sim.alt = '';
+                sim.draggable = false;
+                sp.appendChild(sim);
+                layer.appendChild(sp);
+                return;
+            }
+            if (e.k === 'bar') {
+                /* a cover over one bar, carrying the page's own paper and gridlines;
+                   it retreats upward from the baseline and stops on the bar's top edge */
+                var bc = document.createElement('div');
+                bc.className = 'mt-el mt-barcover';
+                bc.dataset.mi = String(i);
+                var bb = 2;
+                bc.style.left = mtPct(e.r[0] - bb, PW);
+                bc.style.top = mtPct(e.r[1] - bb, PH);
+                bc.style.width = mtPct(e.r[2] + 2 * bb, PW);
+                bc.style.height = mtPct(e.r[3] + 2 * bb, PH);
+                bc.style.visibility = 'hidden';
+                var bim = document.createElement('img');
+                bim.src = e.src;
+                bim.alt = '';
+                bim.draggable = false;
+                bc.appendChild(bim);
+                layer.appendChild(bc);
                 return;
             }
             if (e.k === 'paint') {
@@ -492,6 +573,34 @@
         var a;
         if (el.parentNode) el.parentNode.classList.add('mt-on');
         el.__extra = [];
+        if (e.k === 'spin') {
+            el.style.visibility = 'visible';
+            var sa = el.animate([
+                { transform: 'rotate(0deg)' },
+                { transform: 'rotate(' + (e.dir * 360) + 'deg)' }
+            ], { duration: Math.round(e.dur * mtTempo), delay: e.delay, easing: 'cubic-bezier(.34,.06,.24,1)', fill: 'both' });
+            sa.onfinish = function () {
+                el.style.transform = 'none';
+                el.style.visibility = 'hidden';
+                if (el.parentNode) el.parentNode.classList.remove('mt-on');
+                try { sa.cancel(); } catch (err) {}
+            };
+            return sa;
+        }
+        if (e.k === 'bar') {
+            el.style.visibility = 'visible';
+            var bca = el.animate([
+                { clipPath: 'inset(0% 0% 0% 0%)' },
+                { clipPath: e.dir === 'down' ? 'inset(100% 0% 0% 0%)' : 'inset(0% 0% 100% 0%)' }
+            ], { duration: Math.round(e.dur * mtTempo), delay: e.delay, easing: 'cubic-bezier(.28,.72,.24,1)', fill: 'both' });
+            bca.onfinish = function () {
+                el.style.clipPath = 'none';
+                el.style.visibility = 'hidden';
+                if (el.parentNode) el.parentNode.classList.remove('mt-on');
+                try { bca.cancel(); } catch (err) {}
+            };
+            return bca;
+        }
         if (e.k === 'paint') {
             el.style.visibility = 'visible';
             var pa = el.animate([
@@ -1383,32 +1492,72 @@
     });
     volN.addEventListener('input', syncVols);
     volM.addEventListener('input', syncVols);
-    volNm.addEventListener('input', function () { volN.value = volNm.value; syncVols(); });
-    volMm.addEventListener('input', function () { volM.value = volMm.value; syncVols(); });
+    if (volNm) volNm.addEventListener('input', function () { volN.value = volNm.value; syncVols(); });
+    if (volMm) volMm.addEventListener('input', function () { volM.value = volMm.value; syncVols(); });
 
-    bMenu.addEventListener('click', function (e) {
-        e.stopPropagation();
-        sheet.classList.toggle('open');
-    });
-    document.addEventListener('pointerdown', function (e) {
-        if (sheet.classList.contains('open') && !sheet.contains(e.target) && !bMenu.contains(e.target)) sheet.classList.remove('open');
-    }, true);
-    document.getElementById('mCover').addEventListener('click', function () { sheet.classList.remove('open'); goV(1); });
     var bHome = document.getElementById('bHome');
-    if (bHome) bHome.addEventListener('click', function (e) { e.preventDefault(); sheet.classList.remove('open'); goV(1); });
+    if (bHome) bHome.addEventListener('click', function (e) { e.preventDefault(); goV(1); });
 
-    var titleWrap = document.getElementById('titleWrap');
-    var bTitle = document.getElementById('bTitle');
-    if (titleWrap && bTitle) {
-        var dlLink = titleWrap.querySelector('.frame-title-dl a');
-        var setTitleOpen = function (on) {
-            titleWrap.classList.toggle('is-open', on);
-            bTitle.setAttribute('aria-expanded', on ? 'true' : 'false');
-            if (dlLink) dlLink.tabIndex = on ? 0 : -1;
-        };
-        setTitleOpen(false);
-        bTitle.addEventListener('click', function () {
-            setTitleOpen(!titleWrap.classList.contains('is-open'));
+    /* ---------------- contents: the report's own sections ----------------
+       The list is generated from the report's pages (assets/data/toc.js, built by
+       tools/make-toc.py), so it cannot drift from what the pages say. Picking an
+       entry turns to the spread that holds that page. */
+    var tocPanel = document.getElementById('tocPanel');
+    var bToc = document.getElementById('bToc');
+    var tocList = document.getElementById('tocList');
+    var bTocClose = document.getElementById('bTocClose');
+
+    function buildToc() {
+        var data = window.CBE_TOC || [];
+        if (!tocList) return;
+        tocList.innerHTML = '';
+        data.forEach(function (e) {
+            var li = document.createElement('li');
+            if (e.kind === 'section') li.className = 'is-section';
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.innerHTML = '<span class="t">' + e.title + '</span><span class="n">' + e.page + '</span>';
+            b.addEventListener('click', function () {
+                closeToc();
+                goV(e.page);
+            });
+            li.appendChild(b);
+            tocList.appendChild(li);
+        });
+    }
+
+    function openToc() {
+        if (!tocPanel) return;
+        tocPanel.classList.add('open');
+        if (bToc) bToc.setAttribute('aria-expanded', 'true');
+    }
+    function closeToc() {
+        if (!tocPanel) return;
+        tocPanel.classList.remove('open');
+        if (bToc) bToc.setAttribute('aria-expanded', 'false');
+    }
+    if (bToc) bToc.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (tocPanel.classList.contains('open')) closeToc(); else openToc();
+    });
+    if (bTocClose) bTocClose.addEventListener('click', closeToc);
+    document.addEventListener('pointerdown', function (e) {
+        if (tocPanel && tocPanel.classList.contains('open') &&
+            !tocPanel.contains(e.target) && !bToc.contains(e.target)) closeToc();
+    }, true);
+    buildToc();
+
+    /* the footer's page jump: type a page number, land on the spread that holds it */
+    var pgJump = document.getElementById('pgJump');
+    var pgNum = document.getElementById('pgNum');
+    if (pgJump && pgNum) {
+        pgJump.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var v = parseInt(pgNum.value, 10);
+            if (!v || v < 1 || v > TOTAL) { pgNum.value = ''; return; }
+            pgNum.value = '';
+            pgNum.blur();
+            goV(v);
         });
     }
 
@@ -1446,7 +1595,6 @@
             else s = spreadOf(Math.min(mv, TOTAL));
             M = on;
             document.documentElement.classList.toggle('m', on);
-            sheet.classList.remove('open');
         }
         sizeBook();
         render();

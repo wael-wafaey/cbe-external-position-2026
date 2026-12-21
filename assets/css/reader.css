@@ -1109,3 +1109,227 @@ html, body { max-width: 100%; overflow-x: hidden; }
     .frame-title span { font-size: 7px; letter-spacing: .16em; }
     .frame-title-dl .row { padding: 2px 13px 10px; }
 }
+
+/* ==========================================================================
+   frame v3 - one bar, panels beside the book, contents panel
+   (supersedes the two-band header; the old title band is gone from the markup)
+   ========================================================================== */
+
+.frame-top {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    grid-template-areas: "id vols toc";
+    align-items: center;
+    gap: 16px;
+    padding: 7px 18px;
+    min-height: 58px;
+}
+.frame-id-row { grid-area: id; display: flex; align-items: center; text-decoration: none; min-width: 0; }
+.frame-mark { width: 96px; height: auto; display: block; }
+
+/* the controls read as one set: pills, each with its own icon and label */
+.vols { grid-area: vols; display: flex; align-items: center; justify-content: flex-start; gap: 10px; }
+.vol {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 12px 4px 8px;
+    border: 1px solid rgba(226,196,137,.55); border-radius: 999px;
+    background: linear-gradient(180deg, rgba(226,196,137,.10), rgba(226,196,137,.02));
+}
+.vol-mic {
+    width: 22px; height: 22px; border: 0; background: transparent; padding: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--gold-bright); cursor: pointer; border-radius: 50%;
+}
+.vol-mic svg { width: 14px; height: 14px; }
+.vol-mic:hover { background: rgba(226,196,137,.18); }
+.vol-label { font-size: 8px; letter-spacing: .15em; text-transform: uppercase; color: var(--gold-bright); }
+.vol .vol-range { width: 72px; height: 3px; }
+.vol.is-muted .vol-mic { background: rgba(226,196,137,.22); }
+
+.toc-btn {
+    grid-area: toc; justify-self: start;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border: 1px solid rgba(226,196,137,.55); border-radius: 999px;
+    background: linear-gradient(180deg, rgba(226,196,137,.10), rgba(226,196,137,.02));
+    color: var(--gold-bright); font: inherit; font-size: 9.5px; letter-spacing: .16em;
+    text-transform: uppercase; cursor: pointer;
+}
+.toc-btn svg { width: 14px; height: 14px; }
+.toc-btn:hover { background: rgba(226,196,137,.2); color: #fff6e6; }
+.toc-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(226,196,137,.5); }
+
+/* ---- the panels beside the book ---- */
+.side {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 190px; z-index: 3;
+    border: 1px solid rgba(226,196,137,.55); border-radius: 12px;
+    background: linear-gradient(180deg, rgba(11,33,55,.90), rgba(7,22,39,.90));
+    box-shadow: 0 14px 34px rgba(0,0,0,.32);
+    padding: 16px 14px;
+}
+.side-l { left: 18px; }
+.side-r { right: 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.side-mark { width: 96px; height: auto; display: block; margin-bottom: 12px; }
+.side-name { display: block; font-size: 15px; line-height: 1.25; color: #f6ead4; }
+.side-sub { display: block; margin-top: 7px; font-size: 8px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-bright); }
+
+.side .frame-contact {
+    display: flex; flex-direction: column; gap: 3px;
+    text-decoration: none; color: rgba(246,234,212,.88); font-size: 10.5px; line-height: 1.45;
+}
+.side .frame-contact b { color: var(--gold-bright); font-size: 9.5px; letter-spacing: .16em; margin-bottom: 2px; }
+.side .frame-contact span { display: block; }
+.side .frame-contact:hover { color: var(--sand); }
+
+.side .frame-download {
+    display: inline-flex; align-items: center; gap: 8px; width: 100%;
+    padding: 9px 12px; min-height: 38px; margin: 0;
+    border: 1px solid rgba(226,196,137,.75); border-radius: 999px;
+    color: var(--gold-bright); text-decoration: none; font-size: 10.5px; letter-spacing: .04em;
+    background: linear-gradient(180deg, rgba(226,196,137,.14), rgba(226,196,137,.02));
+}
+.side .frame-download:hover { background: rgba(226,196,137,.22); color: #fff6e6; }
+
+/* the arrows sit immediately beside the book, at its own height */
+.nav {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 52px; height: 52px; border-radius: 50%;
+    border: 1px solid rgba(226,196,137,.6); background: rgba(8,26,46,.62);
+    color: var(--gold-bright); display: flex; align-items: center; justify-content: center;
+}
+.nav svg { width: 20px; height: 20px; }
+.nav-l { left: calc(50% - var(--pw) - 66px); right: auto; }
+.nav-r { right: calc(50% - var(--pw) - 66px); left: auto; }
+
+/* ---- phone: the panels cannot flank the book, so the same two things sit in a
+   strip directly under it, one tap away, above the page controls ---- */
+.phone-links { display: none; }
+
+@media (max-width: 1179px) {
+    .side { display: none; }
+    .phone-links {
+        display: flex; align-items: center; justify-content: center; gap: 12px;
+        flex: 0 0 auto; padding: 6px 12px 8px;
+    }
+    .phone-links .frame-download {
+        display: inline-flex; align-items: center; gap: 7px;
+        padding: 8px 14px; min-height: 40px; margin: 0;
+        border: 1px solid rgba(226,196,137,.75); border-radius: 999px;
+        color: var(--gold-bright); text-decoration: none; font-size: 11px; letter-spacing: .04em;
+        background: linear-gradient(180deg, rgba(226,196,137,.14), rgba(226,196,137,.02));
+    }
+    .phone-links .frame-contact {
+        color: rgba(246,234,212,.86); text-decoration: none; font-size: 10.5px;
+        border-bottom: 1px solid rgba(226,196,137,.45); padding-bottom: 2px;
+    }
+}
+
+@media (max-width: 900px) {
+    .frame-top { grid-template-columns: auto 1fr auto; grid-template-areas: "id . toc"; padding: 7px 12px; min-height: 54px; }
+    .frame-mark { width: 84px; }
+    .vols { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; gap: 8px; padding-top: 6px; margin-top: 2px; border-top: 1px solid rgba(226,196,137,.22); }
+    .vol { padding: 3px 10px 3px 6px; gap: 6px; }
+    .vol .vol-range { width: 58px; }
+    .vol-label { font-size: 7.5px; letter-spacing: .12em; }
+    .nav { width: 42px; height: 42px; }
+    .nav-l { left: 4px; right: auto; }
+    .nav-r { right: 4px; left: auto; }
+}
+
+/* ---- contents ---- */
+.toc-panel {
+    position: fixed; top: 0; left: 0; bottom: 0; width: min(360px, 88vw); z-index: 40;
+    display: flex; flex-direction: column;
+    background: linear-gradient(180deg, #0a2038 0%, #071a2e 100%);
+    border-right: 1px solid rgba(226,196,137,.4);
+    box-shadow: 26px 0 60px rgba(0,0,0,.5);
+    transform: translateX(-102%); visibility: hidden;
+    transition: transform .26s ease, visibility .26s;
+    padding: 16px 18px 20px;
+}
+.toc-panel.open { transform: none; visibility: visible; }
+.toc-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid rgba(226,196,137,.3); }
+.toc-head b { font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold-bright); font-weight: 500; }
+.toc-close { background: none; border: 1px solid rgba(226,196,137,.45); border-radius: 50%; width: 28px; height: 28px; color: var(--gold-bright); font-size: 16px; line-height: 1; cursor: pointer; }
+.toc-close:hover { background: rgba(226,196,137,.18); }
+.toc-list { list-style: none; margin: 6px 0 0; padding: 0; overflow: auto; }
+.toc-list li { border-bottom: 1px solid rgba(226,196,137,.14); }
+.toc-list button {
+    width: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
+    background: none; border: 0; color: #f2e8d6; font: inherit; font-size: 13px;
+    text-align: left; padding: 13px 4px; cursor: pointer;
+}
+.toc-list button:hover { color: var(--gold-bright); }
+.toc-list .n { color: var(--gold-bright); font-size: 10.5px; letter-spacing: .08em; flex: 0 0 auto; }
+.toc-list li.is-section button { color: var(--gold-bright); font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; }
+
+/* the round arrows are positioned against the book, not the stage's flow */
+.stage > .nav { position: absolute; }
+.phone-links .frame-contact { display: inline; }
+
+/* page jump beside the counter */
+.frame-bottom { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.pgjump { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 8px; }
+.pgjump label { font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-bright); }
+.pgjump input {
+    width: 54px; height: 28px; padding: 0 8px; text-align: center;
+    background: rgba(8,26,46,.7); border: 1px solid rgba(226,196,137,.5); border-radius: 6px;
+    color: #f6ead4; font: inherit; font-size: 12px;
+}
+.pgjump input:focus-visible { outline: none; border-color: var(--gold-bright); box-shadow: 0 0 0 2px rgba(226,196,137,.35); }
+.pgjump button {
+    height: 28px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid rgba(226,196,137,.65); background: linear-gradient(180deg, rgba(226,196,137,.16), rgba(226,196,137,.03));
+    color: var(--gold-bright); font: inherit; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+}
+.pgjump button:hover { background: rgba(226,196,137,.24); color: #fff6e6; }
+
+@media (max-width: 900px) {
+    .pgjump { position: static; transform: none; flex: 1 0 100%; justify-content: center; padding-top: 6px; }
+}
+
+/* phone and narrow screens: the round side arrows have nowhere to sit, the footer's own arrows turn the page */
+@media (max-width: 1179px) {
+    .stage > .nav { display: none; }
+    .phone-links { flex-direction: column; gap: 6px; align-items: center; padding: 6px 12px 9px; }
+    .phone-links .frame-contact {
+        border-bottom: 0; padding-bottom: 0; font-size: 9.5px; letter-spacing: .04em;
+        color: rgba(246,234,212,.78); text-align: center;
+    }
+}
+.side-sub + .side-sub { margin-top: 3px; }
+.phone-links .frame-contact { line-height: 1.55; }
+.phone-links .frame-contact { width: auto; max-width: none; text-align: center; font-size: 9.5px; white-space: nowrap; }
+
+/* the edition name sits at the far right of the bar, quiet against the pills */
+.frame-top { grid-template-columns: auto auto 1fr auto; grid-template-areas: "id vols toc ed"; }
+.bar-edition {
+    grid-area: ed; justify-self: end; white-space: nowrap;
+    font-size: 9.5px; letter-spacing: .18em; text-transform: uppercase;
+    color: rgba(226,196,137,.86);
+}
+@media (max-width: 900px) {
+    .frame-top { grid-template-areas: "id . toc" "vols vols vols" "ed ed ed"; row-gap: 6px; }
+    .bar-edition { justify-self: center; font-size: 8.6px; letter-spacing: .14em; padding-top: 1px; }
+}
+/* a photograph carries no geometry now, so the light has to carry it: a warmer,
+   wider band than the one that crosses a chart */
+.mt-push .mt-shimmer {
+    width: 56%;
+    background: linear-gradient(90deg,
+        rgba(255,246,220,0) 0%,
+        rgba(255,243,206,.20) 34%,
+        rgba(255,239,197,.42) 50%,
+        rgba(255,243,206,.20) 66%,
+        rgba(255,246,220,0) 100%);
+}
+/* a bar's cover: the page's own paper, retreating upward from the baseline */
+.mt-barcover { overflow: hidden; }
+.mt-barcover > img { display: block; width: 100%; height: 100%; }
+/* the nine indicators: a disc and a ring turn about their own centres */
+.mt-spin { border-radius: 50%; overflow: hidden; }
+.mt-spin > img { display: block; width: 100%; height: 100%; }
+.mt-spin-ring {
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0 61%, #000 65% 100%);
+    mask-image: radial-gradient(circle at 50% 50%, transparent 0 61%, #000 65% 100%);
+}

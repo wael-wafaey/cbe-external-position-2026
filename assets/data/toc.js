@@ -1,0 +1,2 @@
+/* Generated from the report's own pages by tools/make-toc.py. Do not edit by hand. */
+window.CBE_TOC = [{"page": 4, "title": "Preface", "kind": "page"}, {"page": 6, "title": "Table of Contents", "kind": "page"}, {"page": 8, "title": "Overview", "kind": "page"}, {"page": 12, "title": "Section 01 — Balance of Payments Performance", "kind": "section"}, {"page": 13, "title": "Balance of Payments Performance", "kind": "page"}, {"page": 14, "title": "1.1: Trade in Goods", "kind": "page"}];
