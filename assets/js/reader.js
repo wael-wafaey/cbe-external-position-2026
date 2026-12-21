@@ -160,7 +160,14 @@
         pageEl.className = 'page page--img';
         pageEl.appendChild(sheetEl);
         var ml = buildMotionLayer(n);
-        if (ml) sheetEl.appendChild(ml);
+        if (ml) {
+            sheetEl.appendChild(ml);
+            /* the page is built once its image is in, which can be after render()
+               has already asked for motion; ask again now that the elements exist,
+               or the page sits still for good. Clearing the signature is what lets
+               the second ask through. */
+            if (!mtReduced) { mtSig = ''; setTimeout(startMotion, 0); }
+        }
         d.appendChild(pageEl);
         return d;
     }
@@ -828,7 +835,6 @@
                 if (!layer) return;
                 var list = layer.querySelectorAll('.mt-el');
                 els.forEach(function (e, j) {
-                    if (M && j >= (e.k === 'gauge' ? 4 : 1)) return;
                     if (list[j]) mtRepeat(list[j], e, M);
                 });
             });
@@ -884,7 +890,6 @@
                 if (!layer) return;
                 var list = layer.querySelectorAll('.mt-el');
                 els.forEach(function (e, j) {
-                    if (M && j >= (e.k === 'gauge' ? 4 : 1)) return;
                     if (list[j]) mtRepeat(list[j], e, M);
                 });
                 layer.getAnimations({ subtree: true }).forEach(function (a) {
@@ -904,7 +909,6 @@
             if (!layer) return;
             var list = layer.querySelectorAll('.mt-el');
             els.forEach(function (e, j) {
-                if (M && j >= (e.k === 'gauge' ? 4 : 1)) return;   /* phone: fewer elements moving */
                 if (MT_Q.has('mtone') && j > 0) return;
                 if (list[j]) running.push(mtEnter(list[j], e, M));
             });
