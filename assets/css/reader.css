@@ -1352,3 +1352,27 @@ html, body { max-width: 100%; overflow-x: hidden; }
     outline: 2px solid #e2c489;
     outline-offset: 3px;
 }
+
+
+/* ---- phone: the card is gone, and the download moves into the bottom bar ----
+   The leaf gets every pixel back: nothing of ours sits between it and the
+   arrows except the contact line, and the PDF sits beside the arrows. */
+@media (max-width: 1179px) {
+    .side.side-link { display: none; }
+    .phone-links .frame-download { display: none; }
+    .bar-download {
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+        padding: 0 11px; height: 42px; border-radius: 8px;
+        border: 1px solid rgba(226,196,137,.55);
+        color: var(--gold-bright); text-decoration: none;
+        font-size: 10px; letter-spacing: .08em;
+        background: linear-gradient(180deg, rgba(226,196,137,.10), rgba(226,196,137,.02));
+        flex: 0 0 auto;
+    }
+    .bar-download:hover, .bar-download:focus-visible {
+        border-color: var(--gold-bright); background: rgba(226,196,137,.20); color: #fff6e6;
+    }
+    .bar-download:focus-visible { outline: 2px solid #e2c489; outline-offset: 2px; }
+    .bar-download svg { flex: 0 0 auto; }
+}
+@media (min-width: 1180px) { .bar-download { display: none; } }

@@ -254,7 +254,8 @@
         /* the strip you press on to turn the page, on each side of the book */
         /* the strip you press on to turn the page, and on a wide screen the room the
            two side panels and the round arrows need beside the book */
-        if (M) return Math.max(30, Math.min(48, Math.round(W * 0.085)));
+        /* phone: the turn strip stays a strip, but a narrow one - the page matters more than the margin, and the arrows in the bar are the main control */
+        if (M) return Math.max(20, Math.min(40, Math.round(W * 0.055)));
         if (W < 1180) return Math.max(96, Math.min(190, Math.round(W * 0.11)));
         return Math.max(280, Math.min(330, Math.round(W * 0.23)));
     }
@@ -1499,8 +1500,7 @@
     if (volNm) volNm.addEventListener('input', function () { volN.value = volNm.value; syncVols(); });
     if (volMm) volMm.addEventListener('input', function () { volM.value = volMm.value; syncVols(); });
 
-    var bHome = document.getElementById('bHome');
-    if (bHome) bHome.addEventListener('click', function (e) { e.preventDefault(); goV(1); });
+    /* the crest in the bar is the Bank's own site now, not the cover: it is a plain link */
 
     /* ---------------- contents: the report's own sections ----------------
        The list is generated from the report's pages (assets/data/toc.js, built by
