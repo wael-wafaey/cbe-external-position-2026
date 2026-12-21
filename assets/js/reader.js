@@ -112,6 +112,11 @@
     var volMVal = document.getElementById('vol-music-val');
     var volNm = document.getElementById('vol-narr-m');
     var volMm = document.getElementById('vol-music-m');
+    /* no track is wired in yet, so the music control stays out of sight and nothing
+       plays; the element, the volume and the ducking stay ready for a chosen track */
+    var musicGroup = document.getElementById('volMusicGroup');
+    function hasTrack() { return !!(music && music.getAttribute('src')); }
+    if (musicGroup && !hasTrack()) musicGroup.hidden = true;
 
     var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var TURN = reduced ? 0.12 : 0.95;
@@ -1033,6 +1038,7 @@
     }
 
     function setMusic(on) {
+        if (!hasTrack()) { musicOn = false; return; }
         musicOn = on;
         if (on) music.play().catch(function () {});
         else music.pause();

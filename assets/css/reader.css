@@ -1333,3 +1333,5 @@ html, body { max-width: 100%; overflow-x: hidden; }
     -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent 0 61%, #000 65% 100%);
     mask-image: radial-gradient(circle at 50% 50%, transparent 0 61%, #000 65% 100%);
 }
+/* a volume group with no track behind it is out of the way entirely */
+.vols .vol[hidden] { display: none !important; }

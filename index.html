@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#081A2E">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="assets/css/reader.css?v=6">
+<link rel="stylesheet" href="assets/css/reader.css?v=7">
 </head>
 <body>
 
@@ -20,7 +20,7 @@
     <p class="sp-eyebrow">Economic Research Sector</p>
     <h1>External Position of the Egyptian Economy</h1>
     <p class="sp-sub">July&ndash;March 2025/2026</p>
-    <p class="sp-note">The report as it was printed, twenty pages, with narration and a quiet music bed. Browsers will not let a page speak until you choose.</p>
+    <p class="sp-note">The report as it was printed, twenty pages, with narration. Browsers will not let a page speak until you choose.</p>
     <div class="sp-btns">
       <button id="spSound" type="button">Begin with sound</button>
       <button id="spMute" type="button">Begin without sound</button>
@@ -41,7 +41,7 @@
         <span class="vol-label" id="vol-narr-label">Narration</span>
         <input id="vol-narr" class="vol-range" type="range" min="0" max="100" value="100" aria-labelledby="vol-narr-label">
       </div>
-      <div class="vol">
+      <div class="vol" id="volMusicGroup">
         <button class="vol-mic" type="button" data-vol="music" aria-label="Mute music" aria-pressed="false"><svg class="mic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 12 3.6z" fill="currentColor"/><path d="M7 11.1a5 5 0 0 0 10 0M12 16.1v3.9M9.2 20h5.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="mic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 12 3.6z" fill="currentColor"/><path d="M7 11.1a5 5 0 0 0 10 0M12 16.1v3.9M9.2 20h5.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4.2 3.2l15.6 17.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
         <span class="vol-label" id="vol-music-label">Music</span>
         <input id="vol-music" class="vol-range" type="range" min="0" max="100" value="30" aria-labelledby="vol-music-label">
@@ -159,7 +159,7 @@
 
 <script src="assets/data/toc.js"></script>
 <audio id="voice" preload="auto"></audio>
-<audio id="music" src="assets/sound/music-bed.mp3" loop preload="auto"></audio>
+<audio id="music" loop preload="none"></audio>
 <audio id="paper" src="assets/sound/turn-forward.mp3" preload="auto"></audio>
 <audio id="paper-back" src="assets/sound/turn-back.mp3" preload="auto"></audio>
 
