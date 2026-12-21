@@ -65,21 +65,21 @@ body {
 
 .frame-id { grid-area: id; display: flex; flex-direction: column; align-items: flex-start; gap: 0; min-width: 0; }
 .frame-id-row { display: flex; align-items: center; gap: 12px; text-decoration: none; min-width: 0; }
-.frame-mark { width: 44px; height: auto; display: block; flex: 0 0 auto; }
+.frame-mark { width: 96px; height: auto; display: block; flex: 0 0 auto; }
 .frame-name {
     display: flex; flex-direction: column; gap: 2px; min-width: 0;
 }
 .frame-name b {
     font-family: var(--display);
     font-weight: 300;
-    font-size: 15px;
+    font-size: 18px;
     letter-spacing: 0.02em;
     color: var(--sand);
     line-height: 1.05;
     white-space: nowrap;
 }
 .frame-name span {
-    font-size: 8px;
+    font-size: 9.2px;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--gold-2);
@@ -428,9 +428,9 @@ body {
         gap: 6px 10px;
         padding: 8px 12px 6px;
     }
-    .frame-mark { width: 34px; }
-    .frame-name b { font-size: 12.5px; }
-    .frame-name span { font-size: 6.8px; letter-spacing: 0.18em; }
+    .frame-mark { width: 74px; }
+    .frame-name b { font-size: 15px; }
+    .frame-name span { font-size: 8px; letter-spacing: 0.18em; }
     .frame-download { padding: 6px 9px; min-height: 30px; font-size: 10px; margin-top: 4px; }
     .frame-contact { font-size: 8.6px; max-width: 132px; line-height: 1.4; }
     .frame-contact b { font-size: 7.4px; }
@@ -768,35 +768,31 @@ body {
     .page--text .p-sheet > .p-body:first-child { padding-top: 62px; }
 }
 
-/* volume: an icon with an up and a down, the level in figures beside it */
-.vol .vol-range { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; margin: 0; }
-.vol-ico { display: inline-flex; color: var(--gold-2); }
-.vol-ico svg { width: 15px; height: 15px; display: block; }
-.vol-steps { display: inline-flex; flex-direction: column; gap: 2px; }
-.vol-btn {
-    width: 20px; height: 12px; display: flex; align-items: center; justify-content: center;
-    padding: 0; cursor: pointer; background: transparent;
-    border: 1px solid rgba(197,164,109,.5); border-radius: 1px; color: var(--gold-2);
+/* volume: a microphone that mutes, a label, and a bar beside it */
+.vol .vol-range { position: static; width: 116px; height: 4px; opacity: 1; pointer-events: auto; margin: 0; }
+.vol-mic {
+    width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center;
+    padding: 0; cursor: pointer; background: transparent; border: 1px solid rgba(197,164,109,.45);
+    border-radius: 50%; color: var(--gold-2); flex: 0 0 auto;
 }
-.vol-btn:hover { background: rgba(197,164,109,.18); color: var(--sand); }
-.vol-btn:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(197,164,109,.5); }
-.vol-btn svg { width: 8px; height: 5px; display: block; }
-.vol-val { font-variant-numeric: tabular-nums; }
+.vol-mic:hover { background: rgba(197,164,109,.16); color: var(--sand); }
+.vol-mic:focus-visible { outline: none; box-shadow: 0 0 0 2px rgba(197,164,109,.5); }
+.vol-mic svg { width: 17px; height: 17px; display: block; }
+.vol-mic .mic-off { display: none; }
+.vol.is-muted .vol-mic { color: var(--sand); border-color: rgba(197,164,109,.85); background: rgba(197,164,109,.18); }
+.vol.is-muted .vol-mic .mic-on { display: none; }
+.vol.is-muted .vol-mic .mic-off { display: block; }
 
 @media (max-width: 900px) {
     .frame-top { grid-template-columns: 1fr auto auto; grid-template-areas: "id contact menu" "vols vols vols"; }
     .vols { display: flex; grid-area: vols; justify-content: space-between; gap: 10px; padding-top: 6px; border-top: 1px solid rgba(197,164,109,.22); }
     .vol { min-height: 0; gap: 6px; }
-    .vol-label { font-size: 7.4px; letter-spacing: .14em; }
-    .vol-ico svg { width: 13px; height: 13px; }
-    .vol-btn { width: 22px; height: 14px; }
-    .vol-btn svg { width: 9px; height: 5px; }
-    .vol-val { font-size: 9px; width: 18px; }
-    .sheet-vol .vol-steps { flex-direction: row; gap: 8px; }
-    .sheet-vol .vol-btn { width: 34px; height: 28px; }
-    .sheet-vol .vol-btn svg { width: 11px; height: 6px; }
-    .sheet-vol .vol-val { font-size: 11px; width: 26px; }
-    .sheet-vol .vol-ico svg { width: 16px; height: 16px; }
+    .vol-label { font-size: 8.4px; letter-spacing: .14em; }
+    .vol-mic { width: 30px; height: 30px; }
+    .vol-mic svg { width: 15px; height: 15px; }
+    .vol .vol-range { width: 84px; }
+    .sheet-vol .vol-range { width: 120px; }
+    .sheet-vol .vol-mic { width: 34px; height: 34px; }
 }
 
 /* volume pair: a thin rule between them, a little more air */
@@ -821,14 +817,25 @@ body {
     .frame-mark { width: 30px; }
 }
 
-/* the hidden range that carries the level: never visible, in the header or in the sheet */
+/* the bar carries the level: visible in the header and in the sheet */
 .vol-range,
 .vol input.vol-range,
 .sheet-vol input.vol-range {
-    position: absolute; width: 1px; height: 1px; min-width: 0;
-    opacity: 0; pointer-events: none; margin: 0; flex: 0 0 1px;
-    border: 0; padding: 0;
+    -webkit-appearance: none; appearance: none;
+    position: static; width: 116px; height: 4px; min-width: 0;
+    opacity: 1; pointer-events: auto; margin: 0; flex: 0 0 auto;
+    border: 0; padding: 0; border-radius: 2px;
+    background: rgba(197,164,109,.38); outline: none; cursor: pointer;
 }
+.vol-range::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 17px; height: 17px; border-radius: 50%;
+    background: var(--gold); border: 2px solid var(--navy-3); cursor: pointer;
+}
+.vol-range::-moz-range-thumb {
+    width: 17px; height: 17px; border-radius: 50%; background: var(--gold); border: 2px solid var(--navy-3); cursor: pointer;
+}
+.vol-range:focus-visible { box-shadow: 0 0 0 2px rgba(197,164,109,.5); }
 
 /* the leaf is the printed page itself: an image, nothing added */
 .page-img {
@@ -882,7 +889,7 @@ body {
     content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
     background: linear-gradient(90deg, rgba(226,196,137,0) 0%, rgba(226,196,137,.55) 18%, rgba(226,196,137,.85) 50%, rgba(226,196,137,.55) 82%, rgba(226,196,137,0) 100%);
 }
-.frame-mark { width: 52px; }
+.frame-mark { width: 112px; }
 .frame-name b { font-size: 19px; color: #f6ead4; letter-spacing: .01em; }
 .frame-name span { font-size: 9.5px; letter-spacing: .24em; color: var(--gold-bright); }
 .frame-download {
@@ -936,7 +943,7 @@ body {
 @media (max-width: 900px) {
     .frame-name b { font-size: 13px; }
     .frame-name span { font-size: 7.2px; }
-    .frame-mark { width: 34px; }
+    .frame-mark { width: 88px; }
     .frame-download { font-size: 10.5px; padding: 7px 10px; min-height: 32px; }
     .vol-label { font-size: 8.6px; letter-spacing: .16em; }
     .vol-ico svg { width: 15px; height: 15px; }
@@ -995,18 +1002,39 @@ html, body { max-width: 100%; overflow-x: hidden; }
         row-gap: 7px;
     }
     .frame-contact { display: none; }
-    .frame-mark { width: 30px; }
-    .frame-name b { font-size: 12.5px; }
+    .frame-mark { width: 64px; }
+    .frame-name b { font-size: 15px; }
     .frame-name span { font-size: 6.6px; letter-spacing: .16em; white-space: normal; line-height: 1.3; }
     .frame-download { font-size: 10px; padding: 6px 10px; min-height: 30px; margin-top: 6px; }
-    .vols { gap: 10px; }
+    .vols { gap: 6px; }
     .vol { gap: 5px; min-height: 28px; }
-    .vol-label { font-size: 7.2px; letter-spacing: .12em; }
+    .vol-label { font-size: 6.8px; letter-spacing: .1em; }
     .vol-val { font-size: 9px; min-width: 18px; }
+    .vol input.vol-range { width: 72px; }
+    .vol + .vol { margin-left: 8px; padding-left: 8px; }
 }
 
 /* ---------------- motion: a cutout of the page's own picture ---------------- */
-.mt-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; visibility: hidden; }
+.mt-layer { position: absolute; inset: 0; pointer-events: none; z-index: 4; visibility: hidden; overflow: hidden; }
+/* a photograph seen through its own rectangle: the window never moves, the picture
+   inside it pushes in and drifts, so the move reads as a camera and not as a cutout */
+.mt-push { overflow: hidden; }
+.mt-push > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+.mt-zoom > img { transform-origin: 50% 50%; }
+.mt-shimclip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+/* a soft band of warm light crossing the surface, there and back: gold rather than
+   white so it reads on paper and on a photograph and never as a grey stripe */
+.mt-shimmer {
+    position: absolute; top: -30%; bottom: -30%; left: 0; width: 44%;
+    pointer-events: none; will-change: transform, opacity;
+    transform: translateX(-130%) skewX(-10deg);
+    background: linear-gradient(90deg,
+        rgba(255,246,220,0) 0%,
+        rgba(255,243,206,.12) 36%,
+        rgba(255,239,197,.26) 50%,
+        rgba(255,243,206,.12) 64%,
+        rgba(255,246,220,0) 100%);
+}
 .mt-layer.mt-on { visibility: visible; }
 .mt-patch { position: absolute; background: #fff; pointer-events: none; }
 .mt-paper { position: absolute; background: #fff; pointer-events: none; visibility: hidden; }
@@ -1032,4 +1060,52 @@ html, body { max-width: 100%; overflow-x: hidden; }
 .mt-sheen {
     position: absolute; inset: -25% -45%; opacity: 0; pointer-events: none;
     background: linear-gradient(100deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.38) 50%, rgba(255,255,255,0) 60%);
+}
+
+/* ---------------- the title sits under the bar, centred; pressing it offers the report ---------------- */
+.frame-titlewrap { position: relative; border-bottom: 1px solid rgba(226,196,137,.26); }
+.frame-titlewrap::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
+    background: linear-gradient(90deg, rgba(226,196,137,0) 0%, rgba(226,196,137,.5) 18%, rgba(226,196,137,.8) 50%, rgba(226,196,137,.5) 82%, rgba(226,196,137,0) 100%);
+}
+.frame-title {
+    display: block; width: 100%; margin: 0; padding: 15px 20px 18px;
+    background: transparent; border: 0; color: inherit; font: inherit; text-align: center;
+    cursor: pointer; position: relative;
+}
+.frame-title b {
+    display: block; font-size: 30px; line-height: 1.1; font-weight: 400;
+    letter-spacing: .015em; color: #f8efdd;
+}
+.frame-title span {
+    display: block; margin-top: 8px; font-size: 10.5px; letter-spacing: .3em;
+    text-transform: uppercase; color: var(--gold-bright);
+}
+.frame-title::after {
+    content: ""; position: absolute; left: 50%; bottom: 7px; width: 6px; height: 6px;
+    border-right: 1px solid rgba(226,196,137,.6); border-bottom: 1px solid rgba(226,196,137,.6);
+    transform: translateX(-50%) rotate(45deg); transition: transform .28s ease;
+}
+.frame-titlewrap.is-open .frame-title::after { transform: translateX(-50%) rotate(-135deg); }
+.frame-title:hover b { color: #fff9ee; }
+.frame-title:focus-visible { outline: none; box-shadow: inset 0 0 0 1px rgba(226,196,137,.45); }
+.frame-title-dl {
+    max-height: 0; overflow: hidden; opacity: 0;
+    transition: max-height .3s ease, opacity .26s ease;
+}
+.frame-titlewrap.is-open .frame-title-dl { max-height: 78px; opacity: 1; }
+.frame-title-dl .row { display: flex; justify-content: flex-end; padding: 4px 20px 12px; }
+.frame-title-dl .frame-download { margin-top: 0; }
+
+@media (max-width: 900px) {
+    .frame-title { padding: 12px 16px 19px; }
+    .frame-title b { font-size: 23px; }
+    .frame-title span { font-size: 8.6px; letter-spacing: .22em; margin-top: 6px; }
+    .frame-title-dl .row { padding: 2px 16px 10px; }
+}
+@media (max-width: 600px) {
+    .frame-title { padding: 10px 13px 20px; }
+    .frame-title b { font-size: 20px; }
+    .frame-title span { font-size: 7px; letter-spacing: .16em; }
+    .frame-title-dl .row { padding: 2px 13px 10px; }
 }

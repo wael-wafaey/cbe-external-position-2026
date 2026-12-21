@@ -32,38 +32,20 @@
   <div class="frame-top">
 
     <div class="frame-id">
-      <a class="frame-id-row" href="https://www.cbe.org.eg/en/" target="_blank" rel="noreferrer" aria-label="Central Bank of Egypt — homepage">
+      <a class="frame-id-row" id="bHome" href="#" aria-label="Central Bank of Egypt — cover page">
         <img class="frame-mark" src="assets/img/logo.png" alt="Central Bank of Egypt">
-        <span class="frame-name">
-          <b>Central Bank of Egypt</b>
-          <span>External Position &middot; July&ndash;March 2025/2026</span>
-        </span>
-      </a>
-      <a class="frame-download" href="External-Position-of-the-Egyptian-Economy-July-March-2025-2026.pdf" download>
-        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l4-4m-4 4l-4-4M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg>
-        <span>Download the report</span>
       </a>
     </div>
 
     <div class="vols">
       <div class="vol">
-        <span class="vol-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3.5L13 4.6v14.8L7.5 15H4z" fill="currentColor"/><path d="M16.2 8.6a5 5 0 0 1 0 6.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M18.8 6.2a8.4 8.4 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+        <button class="vol-mic" type="button" data-vol="narr" aria-label="Mute narration" aria-pressed="false"><svg class="mic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 12 3.6z" fill="currentColor"/><path d="M7 11.1a5 5 0 0 0 10 0M12 16.1v3.9M9.2 20h5.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="mic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 12 3.6z" fill="currentColor"/><path d="M7 11.1a5 5 0 0 0 10 0M12 16.1v3.9M9.2 20h5.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4.2 3.2l15.6 17.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
         <span class="vol-label" id="vol-narr-label">Narration</span>
-        <span class="vol-steps">
-          <button class="vol-btn" type="button" data-vol="narr" data-step="10" aria-label="Narration louder"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M5 0l5 6H0z" fill="currentColor"/></svg></button>
-          <button class="vol-btn" type="button" data-vol="narr" data-step="-10" aria-label="Narration quieter"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M5 6L0 0h10z" fill="currentColor"/></svg></button>
-        </span>
-        <span class="vol-val" id="vol-narr-val">100</span>
         <input id="vol-narr" class="vol-range" type="range" min="0" max="100" value="100" aria-labelledby="vol-narr-label">
       </div>
       <div class="vol">
-        <span class="vol-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3.5L13 4.6v14.8L7.5 15H4z" fill="currentColor"/><path d="M16.2 8.6a5 5 0 0 1 0 6.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M18.8 6.2a8.4 8.4 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+        <button class="vol-mic" type="button" data-vol="music" aria-label="Mute music" aria-pressed="false"><svg class="mic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 12 3.6z" fill="currentColor"/><path d="M7 11.1a5 5 0 0 0 10 0M12 16.1v3.9M9.2 20h5.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="mic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 12 3.6z" fill="currentColor"/><path d="M7 11.1a5 5 0 0 0 10 0M12 16.1v3.9M9.2 20h5.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4.2 3.2l15.6 17.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
         <span class="vol-label" id="vol-music-label">Music</span>
-        <span class="vol-steps">
-          <button class="vol-btn" type="button" data-vol="music" data-step="10" aria-label="Music louder"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M5 0l5 6H0z" fill="currentColor"/></svg></button>
-          <button class="vol-btn" type="button" data-vol="music" data-step="-10" aria-label="Music quieter"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M5 6L0 0h10z" fill="currentColor"/></svg></button>
-        </span>
-        <span class="vol-val" id="vol-music-val">30</span>
         <input id="vol-music" class="vol-range" type="range" min="0" max="100" value="30" aria-labelledby="vol-music-label">
       </div>
     </div>
@@ -77,6 +59,21 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
     </button>
 
+  </div>
+
+  <div class="frame-titlewrap" id="titleWrap">
+    <button class="frame-title" id="bTitle" type="button" aria-expanded="false" aria-controls="titleDl">
+      <b>Central Bank of Egypt</b>
+      <span>External Position &middot; July&ndash;March 2025/2026</span>
+    </button>
+    <div class="frame-title-dl" id="titleDl">
+      <div class="row">
+        <a class="frame-download" href="External-Position-of-the-Egyptian-Economy-July-March-2025-2026.pdf" download>
+          <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l4-4m-4 4l-4-4M4 19h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/></svg>
+          <span>Download the report</span>
+        </a>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -140,23 +137,13 @@
 
 <div id="sheet" class="sheet" role="menu" aria-label="Menu">
   <div class="sheet-vol">
-    <span class="vol-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3.5L13 4.6v14.8L7.5 15H4z" fill="currentColor"/><path d="M16.2 8.6a5 5 0 0 1 0 6.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M18.8 6.2a8.4 8.4 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+    <button class="vol-mic" type="button" data-vol="narr" aria-label="Mute narration" aria-pressed="false"><svg class="mic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 12 3.6z" fill="currentColor"/><path d="M7 11.1a5 5 0 0 0 10 0M12 16.1v3.9M9.2 20h5.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="mic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 12 3.6z" fill="currentColor"/><path d="M7 11.1a5 5 0 0 0 10 0M12 16.1v3.9M9.2 20h5.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4.2 3.2l15.6 17.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <span>Narration</span>
-    <span class="vol-steps">
-      <button class="vol-btn" type="button" data-vol="narr" data-step="10" aria-label="Narration louder"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M5 0l5 6H0z" fill="currentColor"/></svg></button>
-      <button class="vol-btn" type="button" data-vol="narr" data-step="-10" aria-label="Narration quieter"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M5 6L0 0h10z" fill="currentColor"/></svg></button>
-    </span>
-    <span class="vol-val" id="vol-narr-val-m">100</span>
     <input id="vol-narr-m" class="vol-range" type="range" min="0" max="100" value="100" aria-label="Narration level">
   </div>
   <div class="sheet-vol">
-    <span class="vol-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3.5L13 4.6v14.8L7.5 15H4z" fill="currentColor"/><path d="M16.2 8.6a5 5 0 0 1 0 6.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M18.8 6.2a8.4 8.4 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+    <button class="vol-mic" type="button" data-vol="music" aria-label="Mute music" aria-pressed="false"><svg class="mic-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 12 3.6z" fill="currentColor"/><path d="M7 11.1a5 5 0 0 0 10 0M12 16.1v3.9M9.2 20h5.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><svg class="mic-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6a2.5 2.5 0 0 1 2.5 2.5v5a2.5 2.5 0 0 1-5 0v-5A2.5 2.5 0 0 1 12 3.6z" fill="currentColor"/><path d="M7 11.1a5 5 0 0 0 10 0M12 16.1v3.9M9.2 20h5.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4.2 3.2l15.6 17.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <span>Music</span>
-    <span class="vol-steps">
-      <button class="vol-btn" type="button" data-vol="music" data-step="10" aria-label="Music louder"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M5 0l5 6H0z" fill="currentColor"/></svg></button>
-      <button class="vol-btn" type="button" data-vol="music" data-step="-10" aria-label="Music quieter"><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M5 6L0 0h10z" fill="currentColor"/></svg></button>
-    </span>
-    <span class="vol-val" id="vol-music-val-m">30</span>
     <input id="vol-music-m" class="vol-range" type="range" min="0" max="100" value="30" aria-label="Music level">
   </div>
   <button class="sheet-btn" id="mCover" type="button">Cover</button>

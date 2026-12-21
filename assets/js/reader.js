@@ -16,13 +16,20 @@
        pixels of the 1241x1800 page image. */
     var PW = 1241, PH = 1800;
     var MOTION = {
-        8:  [{ k: 'photo', patch: 'motion/p-p08.png', src: 'motion/m-p08-a.png', r: [0, 181, 1241, 692],
-               travel: { x: 26, y: -18, rot: -3.4, sc: 1.09 }, dur: 1600, delay: 140 }],
-        9:  [{ k: 'photo', patch: 'motion/p-p09.png', src: 'motion/m-p09-a.png', r: [0, 181, 1122, 692],
-               travel: { x: 22, y: -15, rot: -2.8, sc: 1.08 }, dur: 1600, delay: 140 }],
-        10: [{ k: 'photo', patch: 'motion/p-p10.png', src: 'motion/m-p10-a.png', r: [282, 1150, 959, 469],
-               travel: { x: -18, y: 13, rot: 2.4, sc: 1.07 }, dur: 1600, delay: 140 }],
-        13: [{ k: 'paint', r: [113, 919, 489, 374], dur: 1500, delay: 120 }],
+        /* a photograph is one surface seen through a fixed window: the window is the
+           picture's own rectangle, edge to edge, and what moves inside it is a slow
+           push and a small drift, so it reads as a camera and never as a cutout */
+        8:  [{ k: 'photo', mode: 'push', big: 'motion/b-p08.jpg', src: 'motion/m-p08-a.png', r: [0, 181, 1241, 692],
+               push: 1.075, drift: [-1.2, -0.9], dur: 6200, delay: 120, shimmer: 1 }],
+        9:  [{ k: 'photo', mode: 'push', big: 'motion/b-p09.jpg', src: 'motion/m-p09-a.png', r: [0, 181, 1122, 692],
+               push: 1.075, drift: [-1.1, -0.8], dur: 6200, delay: 120, shimmer: 1 }],
+        10: [{ k: 'photo', mode: 'push', big: 'motion/b-p10.jpg', src: 'motion/m-p10-a.png', r: [282, 1150, 959, 469],
+               push: 1.07, drift: [0.9, -0.8], dur: 6200, delay: 120, shimmer: 1 }],
+        /* a chart arrives whole and oversized, then comes down into its place; the
+           copy is the page's own chart at three times the page's resolution, and at
+           scale 1 it is the page's own pixels, so the hand-back is invisible */
+        13: [{ k: 'zoom', big: 'motion/b-p13.jpg', src: 'motion/m-p13-a.png', r: [113, 919, 489, 374],
+               from: 2.05, dur: 2600, delay: 100, shimmer: 1 }],
         19: [{ k: 'paint', r: [158, 1214, 865, 405], dur: 1500, delay: 120 }],
         16: [
              { k: 'photo', nopatch: 1, src: 'motion/c-p16-1.png', r: [203, 735, 158, 264], travel: { x: 0, y: 0, rot: 0, sc: 1.03 }, dur: 900, delay: 0 },
@@ -79,6 +86,7 @@
     var M = false;             // phone mode
     var busy = false;
     var muted = false;
+    var narrMuted = false, musicMuted = false, narrLevel = 100, musicLevel = 30;
     var musicOn = false;
 
     var narrState = 'idle';    // idle | playing | paused
@@ -278,6 +286,57 @@
                 layer.appendChild(pp);
                 return;
             }
+            if (e.k === 'photo' && e.mode === 'push') {
+                /* the window is the picture's own edge, with no patch under it: nothing
+                   ever leaves the picture, so nothing has to be hidden */
+                var win = document.createElement('div');
+                win.className = 'mt-el mt-photo mt-push';
+                win.dataset.mi = String(i);
+                win.style.left = mtPct(e.r[0], PW);
+                win.style.top = mtPct(e.r[1], PH);
+                win.style.width = mtPct(e.r[2], PW);
+                win.style.height = mtPct(e.r[3], PH);
+                var pim = document.createElement('img');
+                pim.src = e.big || e.src;
+                pim.alt = '';
+                pim.draggable = false;
+                win.appendChild(pim);
+                win.__img = pim;
+                if (e.shimmer) {
+                    var psh = document.createElement('div');
+                    psh.className = 'mt-shimmer';
+                    win.appendChild(psh);
+                    win.__shim = psh;
+                }
+                layer.appendChild(win);
+                return;
+            }
+            if (e.k === 'zoom') {
+                var zw = document.createElement('div');
+                zw.className = 'mt-el mt-zoom';
+                zw.dataset.mi = String(i);
+                zw.style.left = mtPct(e.r[0], PW);
+                zw.style.top = mtPct(e.r[1], PH);
+                zw.style.width = mtPct(e.r[2], PW);
+                zw.style.height = mtPct(e.r[3], PH);
+                zw.style.transformOrigin = '50% 50%';
+                var zim = document.createElement('img');
+                zim.src = e.big || e.src;
+                zim.alt = '';
+                zim.draggable = false;
+                zw.appendChild(zim);
+                if (e.shimmer) {
+                    var zclip = document.createElement('div');
+                    zclip.className = 'mt-shimclip';
+                    var zsh = document.createElement('div');
+                    zsh.className = 'mt-shimmer';
+                    zclip.appendChild(zsh);
+                    zw.appendChild(zclip);
+                    zw.__shim = zsh;
+                }
+                layer.appendChild(zw);
+                return;
+            }
             var patch = null;
             if (!e.nopatch) {
                 patch = document.createElement('div');
@@ -447,6 +506,54 @@
             };
             return pa;
         }
+        if (e.k === 'photo' && e.mode === 'push') {
+            var img = el.__img;
+            var pd = Math.round(e.dur * mtTempo);
+            var pa2 = img.animate([
+                { transform: 'translate(0%, 0%) scale(1)', offset: 0 },
+                { transform: 'translate(' + (e.drift[0] * f) + '%, ' + (e.drift[1] * f) + '%) scale(' + (1 + (e.push - 1) * f) + ')', offset: 0.56 },
+                { transform: 'translate(0%, 0%) scale(1)', offset: 1 }
+            ], { duration: pd, delay: e.delay, easing: 'cubic-bezier(.32,.06,.3,1)', fill: 'both' });
+            if (el.__shim) el.__extra.push(el.__shim.animate([
+                { transform: 'translateX(-130%) skewX(-10deg)', opacity: 0, offset: 0 },
+                { opacity: 1, offset: 0.1 },
+                { transform: 'translateX(215%) skewX(-10deg)', opacity: 1, offset: 0.5 },
+                { transform: 'translateX(-130%) skewX(-10deg)', opacity: 0, offset: 1 }
+            ], { duration: pd, delay: e.delay, easing: 'ease-in-out', fill: 'both' }));
+            pa2.onfinish = function () {
+                img.style.transform = 'none';
+                (el.__extra || []).forEach(function (x) { try { x.cancel(); } catch (err) {} });
+                if (el.parentNode) el.parentNode.classList.remove('mt-on');
+                try { pa2.cancel(); } catch (err) {}
+            };
+            return pa2;
+        }
+        if (e.k === 'zoom') {
+            var zd = Math.round(e.dur * mtTempo);
+            /* it hangs large for a beat, then comes down and settles; the last stretch
+               is the hand-back to the page's own chart, invisible because at scale 1
+               the copy and the page are the same pixels */
+            var za = el.animate([
+                { transform: 'scale(' + e.from + ')', opacity: 1, offset: 0 },
+                { transform: 'scale(' + (e.from - (e.from - 1) * 0.04) + ')', opacity: 1, offset: 0.14 },
+                { transform: 'scale(' + (1 + (e.from - 1) * 0.02) + ')', opacity: 1, offset: 0.8 },
+                { transform: 'scale(1)', opacity: 0, offset: 1 }
+            ], { duration: zd, delay: e.delay, easing: 'ease-in-out', fill: 'both' });
+            if (el.__shim) el.__extra.push(el.__shim.animate([
+                { transform: 'translateX(-130%) skewX(-10deg)', opacity: 0, offset: 0 },
+                { opacity: 1, offset: 0.12 },
+                { transform: 'translateX(215%) skewX(-10deg)', opacity: 1, offset: 0.55 },
+                { transform: 'translateX(-130%) skewX(-10deg)', opacity: 0, offset: 1 }
+            ], { duration: zd, delay: e.delay, easing: 'ease-in-out', fill: 'both' }));
+            za.onfinish = function () {
+                el.style.transform = 'none';
+                el.style.opacity = '0';
+                (el.__extra || []).forEach(function (x) { try { x.cancel(); } catch (err) {} });
+                if (el.parentNode) el.parentNode.classList.remove('mt-on');
+                try { za.cancel(); } catch (err) {}
+            };
+            return za;
+        }
         if (e.k === 'photo') {
             var from = 'translate(' + (e.travel.x * f) + '%, ' + (e.travel.y * f) + '%) rotate(' +
                        (e.travel.rot * f) + 'deg) scale(' + (1 + (e.travel.sc - 1) * f) + ')';
@@ -508,6 +615,36 @@
                 try { a2.cancel(); } catch (err) {}
             };
             return a2;
+        }
+        if (e.k === 'photo' && e.mode === 'push') {
+            mtFade(el.parentNode, 5200);
+            var ra = el.__img.animate([
+                { transform: 'translate(0%, 0%) scale(1)' },
+                { transform: 'translate(' + (e.drift[0] * 0.5 * f) + '%, ' + (e.drift[1] * 0.5 * f) + '%) scale(' + (1 + (e.push - 1) * 0.55 * f) + ')' },
+                { transform: 'translate(0%, 0%) scale(1)' }
+            ], { duration: 5200, easing: 'ease-in-out' });
+            if (el.__shim) el.__extra.push(el.__shim.animate([
+                { transform: 'translateX(-130%) skewX(-10deg)', opacity: 0, offset: 0 },
+                { opacity: 1, offset: 0.15 },
+                { transform: 'translateX(215%) skewX(-10deg)', opacity: 1, offset: 0.62 },
+                { transform: 'translateX(-130%) skewX(-10deg)', opacity: 0, offset: 1 }
+            ], { duration: 5200, easing: 'ease-in-out' }));
+            return ra;
+        }
+        if (e.k === 'zoom') {
+            mtFade(el.parentNode, 4600);
+            var zr = el.animate([
+                { transform: 'scale(1)' },
+                { transform: 'scale(' + (1 + (e.from - 1) * 0.10) + ')' },
+                { transform: 'scale(1)' }
+            ], { duration: 4600, easing: 'ease-in-out' });
+            if (el.__shim) el.__extra.push(el.__shim.animate([
+                { transform: 'translateX(-130%) skewX(-10deg)', opacity: 0, offset: 0 },
+                { opacity: 1, offset: 0.15 },
+                { transform: 'translateX(215%) skewX(-10deg)', opacity: 1, offset: 0.62 },
+                { transform: 'translateX(-130%) skewX(-10deg)', opacity: 0, offset: 1 }
+            ], { duration: 4600, easing: 'ease-in-out' }));
+            return zr;
         }
         if (e.k === 'photo') {
             mtFade(el.parentNode, 3800);
@@ -770,8 +907,9 @@
     /* ---------------- sound ---------------- */
 
     function playPaper(back) {
+        /* one turn sound in both directions: the light, thin one */
         if (muted) return;
-        var a = back ? paperBack : paper;
+        var a = paperBack;
         try { a.currentTime = 0; a.volume = 0.75; a.play().catch(function () {}); } catch (e) {}
     }
 
@@ -780,8 +918,8 @@
         music.muted = muted;
         paper.muted = muted;
         paperBack.muted = muted;
-        voice.volume = (+volN.value) / 100;
-        var base = (+volM.value) / 100;
+        voice.volume = narrMuted ? 0 : (+volN.value) / 100;
+        var base = musicMuted ? 0 : (+volM.value) / 100;
         music.volume = Math.max(0, Math.min(1, base * (narrState === 'playing' ? 0.3 : 1)));
     }
 
@@ -1211,23 +1349,36 @@
     navL.addEventListener('click', function () { go(s - 1); });
 
     function syncVols() {
-        volNm.value = volN.value;
-        volMm.value = volM.value;
-        volNVal.textContent = volN.value;
-        volMVal.textContent = volM.value;
-        var a = document.getElementById('vol-narr-val-m'); if (a) a.textContent = volN.value;
-        var b = document.getElementById('vol-music-val-m'); if (b) b.textContent = volM.value;
+        if (volNm) volNm.value = volN.value;
+        if (volMm) volMm.value = volM.value;
         applyVol();
     }
 
-    /* volume: an icon with an up and a down, and the level in figures */
-    Array.prototype.forEach.call(document.querySelectorAll('.vol-btn'), function (b) {
-        b.addEventListener('click', function () {
-            var t = b.getAttribute('data-vol') === 'music' ? volM : volN;
-            var step = parseInt(b.getAttribute('data-step'), 10) || 0;
-            var v = Math.max(0, Math.min(100, parseInt(t.value, 10) + step));
-            t.value = v;
-            syncVols();
+    /* the microphone: press it and that channel goes silent, and the bar reads zero
+       with it; press it again and the level it had comes back */
+    function setMic(which, on) {
+        var vol = which === 'music' ? volM : volN;
+        var row = document.querySelector('.vol[data-ch="' + which + '"]') ||
+                  document.querySelector('.vol-mic[data-vol="' + which + '"]').parentNode;
+        var rows = document.querySelectorAll('.vol-mic[data-vol="' + which + '"]');
+        if (which === 'music') { musicMuted = on; if (on) { musicLevel = +volM.value; } }
+        else { narrMuted = on; if (on) { narrLevel = +volN.value; } }
+        if (on) vol.value = 0;
+        else vol.value = (which === 'music' ? musicLevel : narrLevel) || 0;
+        Array.prototype.forEach.call(rows, function (b) {
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            var r = b.parentNode;
+            if (r && r.classList) r.classList.toggle('is-muted', on);
+        });
+        syncVols();
+    }
+
+    /* volume: the microphone mutes its channel, the bar sets the level */
+    Array.prototype.forEach.call(document.querySelectorAll('.vol-mic'), function (b) {
+        b.addEventListener('click', function (e) {
+            e.preventDefault();
+            var ch = b.getAttribute('data-vol') === 'music' ? 'music' : 'narr';
+            setMic(ch, ch === 'music' ? !musicMuted : !narrMuted);
         });
     });
     volN.addEventListener('input', syncVols);
@@ -1243,6 +1394,23 @@
         if (sheet.classList.contains('open') && !sheet.contains(e.target) && !bMenu.contains(e.target)) sheet.classList.remove('open');
     }, true);
     document.getElementById('mCover').addEventListener('click', function () { sheet.classList.remove('open'); goV(1); });
+    var bHome = document.getElementById('bHome');
+    if (bHome) bHome.addEventListener('click', function (e) { e.preventDefault(); sheet.classList.remove('open'); goV(1); });
+
+    var titleWrap = document.getElementById('titleWrap');
+    var bTitle = document.getElementById('bTitle');
+    if (titleWrap && bTitle) {
+        var dlLink = titleWrap.querySelector('.frame-title-dl a');
+        var setTitleOpen = function (on) {
+            titleWrap.classList.toggle('is-open', on);
+            bTitle.setAttribute('aria-expanded', on ? 'true' : 'false');
+            if (dlLink) dlLink.tabIndex = on ? 0 : -1;
+        };
+        setTitleOpen(false);
+        bTitle.addEventListener('click', function () {
+            setTitleOpen(!titleWrap.classList.contains('is-open'));
+        });
+    }
 
     document.addEventListener('keydown', function (e) {
         if (e.target.tagName === 'INPUT') return;
